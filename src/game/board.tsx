@@ -1,89 +1,15 @@
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
-import { AccessibilityInfo, Animated, Platform, StyleSheet, Text, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { palette } from '@/constants/palette';
 
 import { customIndex, maxSpies, type Config } from './game';
 import { levelLabels, useGameTranslation } from './i18n';
 import { Icon, Picture, type PictureName } from './icons';
-import { bold, Board, Button, ink, link, styles } from './ui';
+import { bold, Board, Button, ink, link, muted, styles } from './ui';
 import { sets } from './words';
 
 const logo = require('../../assets/game/logo.webp');
-const skyline = require('../../assets/game/skyline.webp');
-
-const stars = Array.from({ length: 38 }, (_, index) => {
-  const number = index + 1;
-  return { left: (number * 37.31) % 99, top: (number * number * 13.9) % 71, large: number % 4 === 0 };
-});
-
-function Twinkles({ starsHeight }: { starsHeight: number }) {
-  const [opacity] = useState(() => new Animated.Value(.7));
-
-  useEffect(() => {
-    const useNativeDriver = Platform.OS !== 'web';
-    const animation = Animated.loop(Animated.sequence([
-      Animated.timing(opacity, { toValue: .22, duration: 1300, useNativeDriver, isInteraction: false }),
-      Animated.timing(opacity, { toValue: .9, duration: 2000, useNativeDriver, isInteraction: false }),
-      Animated.timing(opacity, { toValue: .33, duration: 1500, useNativeDriver, isInteraction: false }),
-    ]));
-    let mounted = true;
-    function update(reduced: boolean) {
-      if (!mounted) return;
-      if (reduced) {
-        animation.stop();
-        opacity.setValue(.65);
-      } else {
-        animation.start();
-      }
-    }
-    void AccessibilityInfo.isReduceMotionEnabled().then(update).catch(() => undefined);
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', update);
-    return () => {
-      mounted = false;
-      subscription?.remove();
-      animation.stop();
-    };
-  }, [opacity]);
-
-  return (
-    <Animated.View style={[StyleSheet.absoluteFill, { height: starsHeight, opacity }]}>
-      {stars.map((star, index) => {
-        const position = { left: `${star.left}%` as const, top: `${star.top}%` as const };
-        return star.large ? (
-          <View key={index} style={[local.starPosition, position]}>
-            <Svg width={6} height={6} viewBox="0 0 100 100">
-              <Path d="M50 0 62 38 100 50 62 62 50 100 38 62 0 50 38 38Z" fill="#ffeaad" />
-            </Svg>
-          </View>
-        ) : <View key={index} style={[local.starPosition, local.pinpoint, position]} />;
-      })}
-    </Animated.View>
-  );
-}
-
-export function Night({ width, height }: { width: number; height: number }) {
-  const portrait = width <= height;
-  const skylineHeight = width <= 520 ? Math.min(width * .66, height * .29) :
-    portrait ? Math.min(height, width * .69) : width / height <= 1.4 ? Math.min(height, width * .72) : height;
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill} importantForAccessibility="no-hide-descendants">
-      <LinearGradient
-        colors={portrait ? ['#031157', '#102579', '#243999'] : ['#071560', '#112580', '#253999']}
-        locations={portrait ? [0, .49, 1] : [0, .58, 1]}
-        start={{ x: 0, y: 0 }} end={{ x: portrait ? .27 : 0, y: 1 }} style={StyleSheet.absoluteFill}
-      />
-      <View style={[local.skyline, { height: skylineHeight }]}>
-        <Image source={skyline} contentFit="fill" style={StyleSheet.absoluteFill} />
-        {width / height <= 1.4 && (
-          <LinearGradient colors={['#1b2f8d', '#1b2f8d00']} style={{ height: skylineHeight * (portrait ? .23 : .14) }} />
-        )}
-      </View>
-      <Twinkles starsHeight={height} />
-    </View>
-  );
-}
 
 export function Brand({ width, marginBottom }: { width: number; marginBottom: number }) {
   const { t } = useGameTranslation();
@@ -196,7 +122,7 @@ export function Setup({ config, size, changeCount, open }: SetupProps) {
           <Text style={[local.value, { fontSize: size.valueSize }, disabled && local.unavailable]}>{value}</Text>
           {!disabled && (
             <View style={rtl && local.mirrored}>
-              <Icon name="chevron" color="#494eaa" size={size.compact ? 17 : 19} />
+              <Icon name="chevron" color={link} size={size.compact ? 17 : 19} />
             </View>
           )}
         </View>
@@ -219,7 +145,7 @@ export function Setup({ config, size, changeCount, open }: SetupProps) {
         textStyle={{ fontSize: size.compact ? 23 : 28 }} onPress={() => open('names')} />
       {size.showQuickNote && (
         <View style={[local.quick, { marginTop: size.short ? 13 : size.compact ? 16 : 19 }]}>
-          <Icon name="phone" color="#fff" size={18} />
+          <Icon name="phone" color={link} size={18} />
           <Text style={local.quickText}>{t('onePhone')}</Text>
           <View style={local.dot} />
           <Text style={local.quickText}>{t('playerRange')}</Text>
@@ -230,20 +156,17 @@ export function Setup({ config, size, changeCount, open }: SetupProps) {
 }
 
 const local = StyleSheet.create({
-  skyline: { position: 'absolute', bottom: 0, left: 0, right: 0, overflow: 'hidden' },
-  starPosition: { position: 'absolute' },
-  pinpoint: { width: 2, height: 2, borderRadius: 1, backgroundColor: '#ffdf91', boxShadow: '0px 0px 7px 1px #ffbf464d' },
   setupRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 0 },
   setupChoice: { borderWidth: 0, borderRadius: 0, paddingVertical: 0, paddingHorizontal: 0, backgroundColor: 'transparent' },
-  divider: { borderTopWidth: 2, borderTopColor: '#e6e6f4' },
+  divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border },
   setupLabel: { flexShrink: 1 },
   setupText: { color: ink, fontFamily: bold, flexShrink: 1, letterSpacing: -.3 },
   setupChoiceValue: { flexShrink: 1 },
   value: { color: link, fontFamily: bold, flexShrink: 1 },
   mirrored: { transform: [{ scaleX: -1 }] },
-  unavailable: { color: '#646682' },
+  unavailable: { color: muted },
   number: { color: ink, fontFamily: bold, textAlign: 'center', fontVariant: ['tabular-nums'] },
   quick: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
-  quickText: { color: '#fff', fontFamily: bold, fontSize: 15, textShadowColor: '#040d40', textShadowRadius: 3 },
-  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: '#fff', marginHorizontal: 2 },
+  quickText: { color: muted, fontFamily: bold, fontSize: 15 },
+  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: muted, marginHorizontal: 2 },
 });

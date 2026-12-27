@@ -1,63 +1,30 @@
-# Welcome to your Expo app 👋
+# Imposter – Shia Edition
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Ein Spiel für 3 bis 16 Personen auf einem gemeinsamen Gerät. Gebt Hinweise zum geheimen Begriff und findet heraus, wer ihn nicht kennt.
 
-## Get started
+## Website lokal starten
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Supabase
-
-In `.env`, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` to the Project URL and Publishable Key from the **Connect** dialog in your Supabase dashboard. The Expo app loads these values for the client exported from `src/lib/supabase.ts`. Reload the app after editing `.env`.
-
-Apply the [word-list migration](supabase/migrations/20261227140000_create_word_lists.sql) to that project. It seeds the categories and difficulty levels in `public.shia_imposter_word_lists` and grants app clients read access. Edit the word arrays in the Supabase Table Editor to update the catalog. Each app launch fetches the latest lists and uses the bundled words for any unavailable list. Player names, custom words, and game progress are stored locally.
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm ci
+npm run web
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Produktionsbuild prüfen
 
-### Other setup steps
+```sh
+npm run lint
+npx tsc --noEmit
+npx expo export --platform web
+npx expo serve
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Wortlisten über Supabase pflegen
 
-## Learn more
+Die App startet mit den eingebauten Wortlisten. Um den vorhandenen Katalog aus Supabase zu laden, die Werte aus dem Dialog **Connect** in `.env` eintragen.
 
-To learn more about developing your project with Expo, look at the following resources:
+```dotenv
+EXPO_PUBLIC_SUPABASE_URL=https://<projekt>.supabase.co
+EXPO_PUBLIC_SUPABASE_KEY=<publishable-key>
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
-# shia-imposter
+Nach Änderungen an `.env` den Entwicklungsserver neu starten oder die Website neu exportieren. Die App liest beim Start die aktiven Kategorien aus `public.categories`, die aktiven Begriffe aus `public.terms` und ihre Übersetzungen aus `public.term_translations`. Fehlt eine Liste oder ist Supabase nicht erreichbar, verwendet das Spiel dafür die eingebauten Begriffe. Spielernamen, eigene Begriffe und der Spielstand bleiben lokal.

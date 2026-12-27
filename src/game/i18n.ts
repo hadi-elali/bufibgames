@@ -16,7 +16,7 @@ export const languages = {
 } as const;
 
 export type Language = keyof typeof languages;
-type TranslationKey = keyof typeof de;
+export type TranslationKey = keyof typeof de;
 type Plurals = Partial<Record<Intl.LDMLPluralRule, string>> & { other: string };
 type Translations = { [K in TranslationKey]: (typeof de)[K] extends string ? string : Plurals };
 type Values = Record<string, string | number>;

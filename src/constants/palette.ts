@@ -1,0 +1,16 @@
+export const palette = {
+  canvas: '#F3F1E8',
+  surface: '#FFFDF9',
+  ink: '#153B36',
+  muted: '#4A6863',
+  primary: '#1C574F',
+  primaryDark: '#153F39',
+  mint: '#D8E9DF',
+  mintStrong: '#AAD6C2',
+  gold: '#FFEFC1',
+  goldStrong: '#EAB24C',
+  border: '#CEDDD4',
+  error: '#992F47',
+  errorSurface: '#F8E7E5',
+  white: '#FFFFFF',
+} as const;

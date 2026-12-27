@@ -1,6 +1,8 @@
-import { useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useId, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { palette } from '@/constants/palette';
 
 import { allThemes, cleanWords, customIndex, minuteOptions, normalizeEntry, pool, type Config } from './game';
 import { isLanguage, languages, levelLabels, useGameTranslation, type Language } from './i18n';
@@ -30,8 +32,10 @@ function Sheet({ title, children, footer, onClose }: {
   const insets = useSafeAreaInsets();
   const { direction, rtl, t, webLocale } = useGameTranslation();
   const compact = width <= 520;
+  const titleId = useId();
+  const webTitle = Platform.OS === 'web' ? { 'aria-labelledby': titleId } : {};
   return (
-    <Modal visible transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+    <Modal {...webTitle} visible transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
       <KeyboardAvoidingView style={local.modal} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessible={false} importantForAccessibility="no" />
         <View {...webLocale} accessibilityViewIsModal style={{
@@ -40,7 +44,8 @@ function Sheet({ title, children, footer, onClose }: {
         }}>
           <Board radius={compact ? 25 : 32} border={compact ? 3 : 4} style={compact ? local.sheetCompact : local.sheet}>
             <View style={local.modalHead}>
-              <Text accessibilityRole="header" style={[styles.heading, local.modalTitle, rtl && local.alignRight, !compact && local.wideTitle]}>{title}</Text>
+              <Text nativeID={titleId} accessibilityRole="header"
+                style={[styles.heading, local.modalTitle, rtl && local.alignRight, !compact && local.wideTitle]}>{title}</Text>
               <Button variant="close" label={t('close')} icon="close" iconOnly iconSize={19} onPress={onClose} />
             </View>
             <ScrollView style={[local.modalBody, compact && local.compactBody]} keyboardShouldPersistTaps="handled">
@@ -105,23 +110,31 @@ function SettingsDialog({ config, onClose, onSave }: Pick<DialogProps, 'config' 
           </View>
         ))}
       </View>
-      {options.map(({ field, copy }) => (
-        <Pressable key={field} accessibilityRole="switch" accessibilityState={{ checked: values[field] }}
-          accessibilityLabel={t(field)} accessibilityHint={t(copy)}
-          style={local.switchRow}
-          onPress={() => {
-            click();
-            setValues({ ...values, [field]: !values[field] });
-          }}>
-          <View style={local.expand}>
-            <Text style={local.sectionTitle}>{t(field)}</Text>
-            <Text style={local.small}>{t(copy)}</Text>
-          </View>
-          <View style={[local.toggle, values[field] && local.activeToggle]}>
-            <View style={local.knob} />
-          </View>
-        </Pressable>
-      ))}
+      {options.map(({ field, copy }) => {
+        function toggle() {
+          click();
+          setValues(current => ({ ...current, [field]: !current[field] }));
+        }
+        return (
+          <Pressable key={field} accessibilityRole="switch" accessibilityState={{ checked: values[field] }}
+            aria-checked={values[field]} accessibilityLabel={t(field)} accessibilityHint={t(copy)}
+            style={local.switchRow} onPress={toggle}
+            onKeyDown={Platform.OS === 'web' ? event => {
+              const { key, repeat } = event.nativeEvent;
+              if (key !== ' ') return;
+              event.preventDefault();
+              if (!repeat) toggle();
+            } : undefined}>
+            <View style={local.expand}>
+              <Text style={local.sectionTitle}>{t(field)}</Text>
+              <Text style={local.small}>{t(copy)}</Text>
+            </View>
+            <View style={[local.toggle, values[field] && local.activeToggle]}>
+              <View style={local.knob} />
+            </View>
+          </Pressable>
+        );
+      })}
     </Sheet>
   );
 }
@@ -129,7 +142,7 @@ function SettingsDialog({ config, onClose, onSave }: Pick<DialogProps, 'config' 
 function Tick({ selected, square = false }: { selected: boolean; square?: boolean }) {
   return (
     <View style={[local.tick, square && local.square, selected && local.checked]}>
-      {selected && <Icon name="check" size={16} color="#fff" />}
+      {selected && <Icon name="check" size={16} color={palette.white} />}
     </View>
   );
 }
@@ -197,7 +210,7 @@ function Themes({ config, wordLists, onClose, onSave }: Pick<DialogProps, 'confi
           return (
             <Button key={label} variant="option" label={label} selected={selected} style={local.theme}
               onPress={() => setThemes(selected ? themes.filter(item => item !== id) : [...themes, id])}>
-              <Icon name={icon} color="#635ed2" size={21} />
+              <Icon name={icon} color={palette.primary} size={21} />
               <Text style={[local.optionLabel, local.expand]}>{label}</Text>
               <Tick selected={selected} square />
             </Button>
@@ -209,7 +222,7 @@ function Themes({ config, wordLists, onClose, onSave }: Pick<DialogProps, 'confi
           <Text style={local.small}>{t('customHint')}</Text>
           <TextInput {...webLocale} value={words} onChangeText={setWords} maxLength={4000} multiline
             accessibilityLabel={t('themeCustom')} placeholder={t('customExample')}
-            placeholderTextColor="#71758a" style={[local.input, local.textarea, rtl && local.alignRight]} />
+            placeholderTextColor={muted} style={[local.input, local.textarea, rtl && local.alignRight]} />
           <Text style={local.small}>{t(Platform.OS === 'web' ? 'customStorageWeb' : 'customStorageNative')}</Text>
         </View>
       )}
@@ -253,7 +266,7 @@ function Names({ config, names, onClose, onDeal }: Pick<DialogProps, 'config' | 
                 setDraft(current => current.map((item, index) => index === id ? next : item));
                 setError('');
               }}
-              placeholder={t('playerName', { number: id + 1 })} placeholderTextColor="#71758a"
+              placeholder={t('playerName', { number: id + 1 })} placeholderTextColor={muted}
               autoComplete="off" autoCorrect={false} maxLength={20}
               returnKeyType={id === draft.length - 1 ? 'done' : 'next'} submitBehavior="submit"
               onSubmitEditing={() => {
@@ -293,7 +306,7 @@ export function GameDialog(props: DialogProps) {
 }
 
 const local = StyleSheet.create({
-  modal: { flex: 1, backgroundColor: '#030b3b99', alignItems: 'center', justifyContent: 'center', paddingVertical: 13 },
+  modal: { flex: 1, backgroundColor: '#153B365C', alignItems: 'center', justifyContent: 'center', paddingVertical: 13 },
   sheet: { paddingTop: 23, paddingHorizontal: 24, paddingBottom: 28, flexShrink: 1 },
   sheetCompact: { paddingTop: 17, paddingHorizontal: 18, paddingBottom: 22, flexShrink: 1 },
   modalHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
@@ -310,30 +323,30 @@ const local = StyleSheet.create({
   small: { color: muted, fontFamily: regular, fontSize: 14.7, lineHeight: 20 },
   switchRow: {
     flexDirection: 'row', alignItems: 'center', gap: 18, paddingVertical: 15,
-    borderTopWidth: 1.5, borderColor: '#dfe1f2',
+    borderTopWidth: 1.5, borderColor: palette.border,
   },
   languageOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 5, marginBottom: 15 },
   languageOption: { flexBasis: '46%', flexGrow: 1 },
-  toggle: { width: 50, height: 29, borderRadius: 24, justifyContent: 'center', paddingHorizontal: 4, backgroundColor: '#b9bedf' },
-  activeToggle: { backgroundColor: '#5851dd', alignItems: 'flex-end' },
-  knob: { width: 21, height: 21, borderRadius: 11, backgroundColor: '#fff', boxShadow: '0px 1px 3px #11134a44' },
+  toggle: { width: 50, height: 29, borderRadius: 24, justifyContent: 'center', paddingHorizontal: 4, backgroundColor: palette.border },
+  activeToggle: { backgroundColor: palette.primary, alignItems: 'flex-end' },
+  knob: { width: 21, height: 21, borderRadius: 11, backgroundColor: palette.white, boxShadow: '0px 1px 3px #153B3644' },
   intro: { marginBottom: 16 },
   options: { gap: 8 },
   optionLabel: { fontFamily: bold, fontSize: 17, color: ink, letterSpacing: -.12 },
-  tick: { width: 23, height: 23, borderWidth: 2, borderRadius: 12, borderColor: '#d5d9ef', backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
+  tick: { width: 23, height: 23, borderWidth: 2, borderRadius: 12, borderColor: palette.border, backgroundColor: palette.surface, alignItems: 'center', justifyContent: 'center' },
   square: { borderRadius: 7 },
-  checked: { borderColor: '#5954de', backgroundColor: '#5954de' },
+  checked: { borderColor: palette.primary, backgroundColor: palette.primary },
   theme: { minHeight: 50, justifyContent: 'flex-start' },
   allRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   own: { marginTop: 14, gap: 6 },
-  input: { paddingHorizontal: 12, paddingVertical: 11, fontSize: 16, color: ink, borderWidth: 2, borderColor: '#dadcf2', borderRadius: 13, backgroundColor: '#fff', fontFamily: regular },
+  input: { paddingHorizontal: 12, paddingVertical: 11, fontSize: 16, color: ink, borderWidth: 2, borderColor: palette.border, borderRadius: 13, backgroundColor: palette.surface, fontFamily: regular },
   textarea: { minHeight: 84, textAlignVertical: 'top' },
-  error: { color: '#a02549', textAlign: 'center', fontFamily: bold, fontSize: 15 },
+  error: { color: palette.error, textAlign: 'center', fontFamily: bold, fontSize: 15 },
   names: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 7, columnGap: 7 },
   field: { width: '48.5%', position: 'relative', justifyContent: 'center' },
   fullField: { width: '100%' },
   nameInput: { paddingStart: 35, paddingEnd: 4, paddingVertical: 12, fontFamily: bold },
-  nameNumber: { position: 'absolute', start: 7, width: 23, height: 23, borderRadius: 12, backgroundColor: '#e5e6fb', alignItems: 'center', justifyContent: 'center' },
-  nameNumberText: { fontFamily: bold, color: '#4242a9', fontSize: 14 },
-  danger: { color: '#a12743' },
+  nameNumber: { position: 'absolute', start: 7, width: 23, height: 23, borderRadius: 12, backgroundColor: palette.mint, alignItems: 'center', justifyContent: 'center' },
+  nameNumberText: { fontFamily: bold, color: palette.primary, fontSize: 14 },
+  danger: { color: palette.error },
 });

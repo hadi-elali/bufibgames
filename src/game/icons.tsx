@@ -1,6 +1,8 @@
 import { Platform } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 
+import { palette } from '@/constants/palette';
+
 const strokes = {
   book: '<path d="M12 6C8.5 3.5 5.5 3.2 2 4v15c3.5-.8 6.5-.5 10 2 3.5-2.5 6.5-2.8 10-2V4c-3.5-.8-6.5-.5-10 2Zm0 0v15"/>',
   speaker: '<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8a6 6 0 0 1 0 8m2.8-11.2a10 10 0 0 1 0 14.4"/>',
@@ -12,7 +14,8 @@ const strokes = {
   play: '<path fill="currentColor" d="M5.2 4.1c0-1.6 1.2-2.1 2.5-1.4l13 7.9c1.3.8 1.3 2 0 2.8l-13 7.9c-1.3.7-2.5.2-2.5-1.4z"/>',
   pause: '<rect x="5" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="15" y="4" width="4" height="16" rx="1" fill="currentColor"/>',
   close: '<path d="m5.5 5.5 13 13m0-13-13 13" stroke-width="2.7"/>',
-  home: '<path d="m2 11 10-9 10 9M5 8.5V21h5v-6h4v6h5V8.5"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m1-15a3 3 0 0 1 0 6m5 9v-2a5 5 0 0 0-3.5-4.8"/>',
   phone: '<rect x="6" y="1.7" width="12" height="20.6" rx="2.7"/><path d="M10 4h4m-3 15.4h2"/>',
   check:'<path d="m4 12 5 5L20 6" stroke-width="3"/>',
   heart:'<path d="M21 5c-2.3-2.3-6.1-1.9-9 1.3C9.1 3.1 5.3 2.7 3 5 .4 7.6.3 12.3 12 21 23.7 12.3 23.6 7.6 21 5z"/>',
@@ -77,7 +80,7 @@ export type PictureName = keyof typeof art;
 
 const decorativeProps = Platform.OS === 'web' ? { 'aria-hidden': true } : { accessible: false };
 
-export function Icon({ name, size = 24, color = '#191944' }: { name: IconName; size?: number; color?: string }) {
+export function Icon({ name, size = 24, color = palette.ink }: { name: IconName; size?: number; color?: string }) {
   const shape = strokes[name].replaceAll('currentColor', color);
   return (
     <SvgXml override={{ width: size, height: size, ...decorativeProps }}

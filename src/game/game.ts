@@ -18,6 +18,7 @@ type Winner = 'group' | 'spies' | 'stop';
 
 export type Game = {
   word: string;
+  displayWord?: string;
   category: string;
   alive: number[];
   spies: number[];

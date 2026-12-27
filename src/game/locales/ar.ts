@@ -1,5 +1,10 @@
 export default {
   brand: 'المتخفّي – النسخة الشيعية',
+  games: 'الألعاب',
+  allGames: 'كل الألعاب',
+  playGame: 'العب',
+  imposterDescription: 'قدّموا تلميحات عن كلمة سرّية واكتشفوا من لا يعرفها.',
+  imposterGroupSize: 'من ٣ إلى ١٦ شخصًا',
   rules: 'قواعد اللعبة',
   settings: 'الإعدادات',
   language: 'اللغة',

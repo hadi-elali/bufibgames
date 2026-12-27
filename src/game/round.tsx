@@ -1,6 +1,9 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+
+import { palette } from '@/constants/palette';
 
 import type { Dimensions } from './board';
 import { formatTime, spiesLeft, type Config, type Game } from './game';
@@ -16,8 +19,8 @@ type RoundProps = {
   exposed: boolean;
   picked: number | null;
   seconds: number;
+  coverAction: ReactNode;
   onReveal: () => void;
-  onHide: () => void;
   onClock: () => void;
   onBeginVote: () => void;
   onPick: (id: number) => void;
@@ -59,8 +62,8 @@ function CardBack({ secretVote, onReveal }: { secretVote: boolean; onReveal: () 
       <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" style={StyleSheet.absoluteFill}>
         <Defs>
           <RadialGradient id="card-back" cx="50%" cy="70%" r="78%">
-            <Stop offset="0" stopColor="#6155da" />
-            <Stop offset="1" stopColor="#3435a5" />
+            <Stop offset="0" stopColor={palette.primary} />
+            <Stop offset="1" stopColor={palette.primaryDark} />
           </RadialGradient>
         </Defs>
         <Rect width="100" height="100" fill="url(#card-back)" />
@@ -72,7 +75,7 @@ function CardBack({ secretVote, onReveal }: { secretVote: boolean; onReveal: () 
         <View style={[local.corner, local.bottomRight]} />
       </View>
       <View style={local.artRing}>
-        <Icon name={secretVote ? 'vote' : 'lock'} size={34} color="#ffdf61" />
+        <Icon name={secretVote ? 'vote' : 'lock'} size={34} color={palette.gold} />
       </View>
       <Text style={local.cardLabel}>{label}</Text>
     </Pressable>
@@ -82,7 +85,7 @@ function CardBack({ secretVote, onReveal }: { secretVote: boolean; onReveal: () 
 export function Round(props: RoundProps) {
   const { language, t } = useGameTranslation();
   const { config, game, size, exposed, picked, seconds } = props;
-  const word = localizedWord(game.word, game.category, language);
+  const word = game.displayWord ?? localizedWord(game.word, game.category, language);
   const heading = [styles.heading, { fontSize: size.compact ? 25 : 30, lineHeight: size.compact ? 30 : 36 }];
   const action = { marginTop: size.short ? 17 : 22 };
   const flow = {
@@ -106,15 +109,17 @@ export function Round(props: RoundProps) {
         <Progress active={position} total={count} />
         {exposed ? (
           <>
-            <View style={local.face}>
-              <LinearGradient colors={['#e1f7f5', '#dfebff']} start={{ x: 0, y: 0 }} end={{ x: .6, y: 1 }} style={StyleSheet.absoluteFill} />
-              <Picture name="cards" size={size.compact ? 60 : 68} />
+            <View style={[local.face, size.short && local.shortFace]}>
+              <LinearGradient colors={[palette.surface, palette.mint]} start={{ x: 0, y: 0 }} end={{ x: .6, y: 1 }} style={StyleSheet.absoluteFill} />
+              <View>
+                <Picture name="cards" size={size.short ? 44 : size.compact ? 60 : 68} />
+              </View>
               <Text style={local.roleLabel}>{t(isSpy ? 'yourRole' : 'yourWord')}</Text>
               <Text style={[heading, local.word]}>{isSpy ? t('imposter') : word}</Text>
               <Text style={local.topic}>{!isSpy || config.categoryHint ? categoryLabel(game.category, t) : t('noWord')}</Text>
             </View>
             <Body>{t(isSpy ? 'imposterHint' : 'wordHint')}</Body>
-            <Button style={action} label={t('coverCard')} icon="lock" onPress={props.onHide} />
+            {props.coverAction && <View style={action}>{props.coverAction}</View>}
           </>
         ) : (
           <>
@@ -258,52 +263,53 @@ export function Round(props: RoundProps) {
 const local = StyleSheet.create({
   body: { maxWidth: 330, alignSelf: 'center', marginTop: 12, textAlign: 'center' },
   art: { alignSelf: 'center', marginBottom: 16 },
-  eyebrow: { fontFamily: bold, fontSize: 14, letterSpacing: 1.7, textAlign: 'center', color: '#4442ac', textTransform: 'uppercase' },
+  eyebrow: { fontFamily: bold, fontSize: 14, letterSpacing: 1.7, textAlign: 'center', color: palette.primary, textTransform: 'uppercase' },
   afterEyebrow: { marginTop: 14 },
   progress: { flexDirection: 'row', gap: 6, height: 7, width: '100%', maxWidth: 190, alignSelf: 'center', marginTop: 12, marginBottom: 18 },
-  track: { flex: 1, backgroundColor: '#e4e6f4', borderRadius: 6 },
-  current: { backgroundColor: '#ffbb2a' },
-  done: { backgroundColor: '#655deb' },
+  track: { flex: 1, backgroundColor: palette.mint, borderRadius: 6 },
+  current: { backgroundColor: palette.goldStrong },
+  done: { backgroundColor: palette.primary },
   name: { marginTop: 3 },
   cardBack: {
     minHeight: 195, width: '100%', marginTop: 20, borderRadius: 22, borderWidth: 3,
-    borderColor: '#16174c', backgroundColor: '#3435a5', overflow: 'hidden',
+    borderColor: palette.primaryDark, backgroundColor: palette.primary, overflow: 'hidden',
     alignItems: 'center', justifyContent: 'center', gap: 9, padding: 18,
   },
-  cardOutline: { position: 'absolute', top: 10, left: 10, bottom: 10, right: 10, borderWidth: 1.5, borderColor: '#aeb1ff88', borderRadius: 12 },
-  corner: { position: 'absolute', width: 5, height: 5, borderRadius: 3, backgroundColor: '#ffe578' },
+  cardOutline: { position: 'absolute', top: 10, left: 10, bottom: 10, right: 10, borderWidth: 1.5, borderColor: palette.mintStrong, borderRadius: 12 },
+  corner: { position: 'absolute', width: 5, height: 5, borderRadius: 3, backgroundColor: palette.gold },
   topLeft: { left: 6, top: 6 },
   topRight: { right: 6, top: 6 },
   bottomLeft: { left: 6, bottom: 6 },
   bottomRight: { right: 6, bottom: 6 },
-  artRing: { width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: '#dfcbff80', alignItems: 'center', justifyContent: 'center' },
-  cardLabel: { fontFamily: bold, fontSize: 19, textAlign: 'center', color: '#fff' },
+  artRing: { width: 68, height: 68, borderRadius: 34, borderWidth: 2, borderColor: palette.mintStrong, alignItems: 'center', justifyContent: 'center' },
+  cardLabel: { fontFamily: bold, fontSize: 19, textAlign: 'center', color: palette.white },
   privacy: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 9, marginTop: 18 },
   smallNote: { fontFamily: bold, fontSize: 15, color: muted, textAlign: 'center', flexShrink: 1 },
   countLabel: { marginTop: 18 },
   face: {
-    minHeight: 245, borderRadius: 20, borderWidth: 2, borderColor: '#c9dbef', backgroundColor: '#dfebff',
+    minHeight: 245, borderRadius: 20, borderWidth: 2, borderColor: palette.border, backgroundColor: palette.mint,
     overflow: 'hidden', padding: 16, alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 5,
   },
-  roleLabel: { fontFamily: bold, fontSize: 16, color: '#224579' },
+  shortFace: { minHeight: 160, padding: 12, gap: 5 },
+  roleLabel: { fontFamily: bold, fontSize: 16, color: palette.primary },
   word: { maxWidth: '100%' },
-  topic: { fontFamily: bold, fontSize: 16, color: '#224579', backgroundColor: '#ffffffa8', borderRadius: 20, paddingHorizontal: 13, paddingVertical: 5, overflow: 'hidden', textAlign: 'center' },
+  topic: { fontFamily: bold, fontSize: 16, color: palette.primary, backgroundColor: palette.surface, borderRadius: 20, paddingHorizontal: 13, paddingVertical: 5, overflow: 'hidden', textAlign: 'center' },
   clockBox: {
     marginTop: 19, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center',
-    gap: 16, borderRadius: 18, paddingVertical: 13, paddingHorizontal: 10, backgroundColor: '#e9eaff',
+    gap: 16, borderRadius: 18, paddingVertical: 13, paddingHorizontal: 10, backgroundColor: palette.mint,
   },
-  clock: { fontFamily: bold, color: '#191944', fontSize: 32, fontVariant: ['tabular-nums'] },
-  runningOut: { color: '#ae2043' },
-  timeUp: { fontFamily: bold, fontSize: 23, color: '#ae2043' },
+  clock: { fontFamily: bold, color: palette.ink, fontSize: 32, fontVariant: ['tabular-nums'] },
+  runningOut: { color: palette.error },
+  timeUp: { fontFamily: bold, fontSize: 23, color: palette.error },
   voteGrid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 8, rowGap: 9, marginTop: 16, marginBottom: 2 },
   voteCell: { width: '48.5%' },
   narrowCell: { width: '48%' },
   followUp: { marginTop: 13 },
-  caught: { fontFamily: bold, color: '#932834', fontSize: 20, marginTop: 8, textAlign: 'center' },
+  caught: { fontFamily: bold, color: palette.error, fontSize: 20, marginTop: 8, textAlign: 'center' },
   summary: { gap: 10, marginTop: 17 },
-  summaryItem: { backgroundColor: '#eff0ff', borderRadius: 17, paddingVertical: 14, paddingHorizontal: 12, gap: 2 },
-  summaryLabel: { color: '#535577', fontFamily: bold, textAlign: 'center', fontSize: 16 },
-  summaryValue: { color: '#191944', fontFamily: bold, textAlign: 'center', fontSize: 21 },
-  teamItem: { backgroundColor: '#ffeced' },
-  teamText: { color: '#a12941' },
+  summaryItem: { backgroundColor: palette.mint, borderRadius: 17, paddingVertical: 14, paddingHorizontal: 12, gap: 2 },
+  summaryLabel: { color: palette.muted, fontFamily: bold, textAlign: 'center', fontSize: 16 },
+  summaryValue: { color: palette.ink, fontFamily: bold, textAlign: 'center', fontSize: 21 },
+  teamItem: { backgroundColor: palette.errorSurface },
+  teamText: { color: palette.error },
 });

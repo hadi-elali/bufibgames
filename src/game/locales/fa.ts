@@ -1,5 +1,10 @@
 export default {
   brand: 'نفوذی – نسخهٔ شیعی',
+  games: 'بازی‌ها',
+  allGames: 'همهٔ بازی‌ها',
+  playGame: 'بازی کنید',
+  imposterDescription: 'دربارهٔ یک واژهٔ مخفی سرنخ بدهید و پیدا کنید چه کسی آن را نمی‌داند.',
+  imposterGroupSize: '۳ تا ۱۶ نفر',
   rules: 'قوانین بازی',
   settings: 'تنظیمات',
   language: 'زبان',

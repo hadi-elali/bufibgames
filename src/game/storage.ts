@@ -47,6 +47,7 @@ function validGame(value: unknown, config: Config): value is Game {
   const { stage, word, category, names, alive, spies, counts, voteIndex, revealIndex, starter, lastStarter, out, until, winner } = value;
   return typeof stage === 'string' && ['deal', 'clues', 'vote', 'ballot', 'out', 'tied', 'guess', 'end'].includes(stage) &&
     typeof word === 'string' && typeof category === 'string' &&
+    (value.displayWord === undefined || typeof value.displayWord === 'string') &&
     strings(names) && names.length === config.players && ids(alive) && ids(spies) && spies.length === config.imposters &&
     integer(revealIndex, 0, stage === 'deal' ? maxId : config.players) &&
     integer(voteIndex, 0, stage === 'ballot' ? alive.length - 1 : config.players) &&

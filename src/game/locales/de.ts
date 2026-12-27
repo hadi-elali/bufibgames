@@ -1,5 +1,10 @@
 export default {
   brand: 'Imposter – Shia Edition',
+  games: 'Spiele',
+  allGames: 'Alle Spiele',
+  playGame: 'Spielen',
+  imposterDescription: 'Gebt Hinweise zu einem geheimen Begriff und findet heraus, wer ihn nicht kennt.',
+  imposterGroupSize: '3–16 Personen',
   rules: 'Spielregeln',
   settings: 'Einstellungen',
   language: 'Sprache',

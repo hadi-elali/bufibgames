@@ -11,7 +11,7 @@ export const sets = [
     ]
   },
   {
-    id: 'orte-schreine',
+    id: 'orte',
     label: "Orte & Schreine", labelKey: 'themePlaces', shortKey: 'themePlacesShort', icon: "place",
     rows: [
       ["Mekka", "Medina", "Kaaba", "Karbala", "Nadschaf", "Moschee", "Minarett", "Goldene Kuppel"],
@@ -20,7 +20,7 @@ export const sets = [
     ]
   },
   {
-    id: 'karbala-arbain',
+    id: 'karbala',
     label: "Karbala & Arbaʿin", labelKey: 'themeKarbala', shortKey: 'themeKarbalaShort', icon: "flag",
     rows: [
       ["Rote Fahne", "Wasser", "Zelt", "Pilgerweg", "Schrein", "Wüste", "Schwarze Kleidung", "Pferd"],
@@ -29,7 +29,7 @@ export const sets = [
     ]
   },
   {
-    id: 'gebet-dua',
+    id: 'gebet',
     label: "Gebet & Duʿa", labelKey: 'themePrayer', shortKey: 'themePrayerShort', icon: "hands",
     rows: [
       ["Gebetsteppich", "Gebetsstein (Turba)", "Gebetskette", "Morgengebet", "Gebetswaschung", "Bittgebet", "Gebetsruf", "Freitagsgebet"],
@@ -38,7 +38,7 @@ export const sets = [
     ]
   },
   {
-    id: 'koran-propheten',
+    id: 'koran',
     label: "Koran & Propheten", labelKey: 'themeQuran', shortKey: 'themeQuranShort', icon: "book",
     rows: [
       ["Koran", "Sure", "Vers", "Prophet Nuh (a.)", "Prophet Musa (a.)", "Prophet Ibrahim (a.)", "Prophet Isa (a.)", "Arche"],
@@ -47,7 +47,7 @@ export const sets = [
     ]
   },
   {
-    id: 'feste-alltag',
+    id: 'alltag',
     label: "Feste & Alltag", labelKey: 'themeFestivals', shortKey: 'themeFestivalsShort', icon: "moon",
     rows: [
       ["Ramadan", "Fasten", "Datteln", "Halbmond", "Fest des Fastenbrechens", "Opferfest", "Spende", "Pilgerreise"],

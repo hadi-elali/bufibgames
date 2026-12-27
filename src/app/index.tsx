@@ -1,282 +1,190 @@
-import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
-import { useFonts } from 'expo-font';
+import { Image } from 'expo-image';
+import { Link } from 'expo-router';
+import type { Metadata } from 'expo-router/server';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { AccessibilityInfo, AppState, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Brand, dimensions, Night, Setup } from '@/game/board';
-import { GameDialog, type DialogName } from '@/game/dialogs';
-import { beginClues, beginVote, finish, maxSpies, resolveVote, secondsLeft, start, toggleClock, vote, type Config, type Game } from '@/game/game';
-import { defaultLanguage, GameTranslation, translationFor, type Language } from '@/game/i18n';
-import { Round } from '@/game/round';
-import { loadSession, saveSession, type Session } from '@/game/storage';
-import { Button, ClickSound } from '@/game/ui';
-import { loadWordLists } from '@/game/word-catalog';
-import { bundledWordLists, type WordLists } from '@/game/words';
+import { palette } from '@/constants/palette';
+import { Icon } from '@/game/icons';
+import { isLanguage, languages, useGameTranslation, type Language } from '@/game/i18n';
+import { useGameSession } from '@/game/session';
+import { games } from '@/games/catalog';
 
-const fonts = {
-  GameNunito: require('../../assets/game/Nunito-Regular.ttf'),
-  GameNunitoBold: require('../../assets/game/Nunito-Bold.ttf'),
-};
-const covered = { exposed: false, picked: null as number | null };
-const tapSource = require('../../assets/game/tap.wav');
-const accentSource = require('../../assets/game/accent.wav');
+const gridGap = 18;
 
-export default function GameScreen() {
-  const { width, height } = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const [fontsLoaded, fontError] = useFonts(fonts);
-  const [session, setSession] = useState<Session | null>(null);
-  const [wordLists, setWordLists] = useState<WordLists>(bundledWordLists);
-  const [dialog, setDialog] = useState<DialogName | null>(null);
-  const [card, setCard] = useState(covered);
-  const [clockNow, setClockNow] = useState(Date.now);
-  const resumeOnClose = useRef(false);
-  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-
-  const sounds = useRef<Partial<Record<'tap' | 'accent', AudioPlayer>>>({});
-  const playSound = useCallback((strong = false) => {
-    const key = strong ? 'accent' : 'tap';
-    try {
-      const player = sounds.current[key] ??= createAudioPlayer(strong ? accentSource : tapSource);
-      void player.seekTo(0).then(() => player.play()).catch(() => undefined);
-    } catch {
-      // Playback is optional when the device or browser does not support audio.
-    }
-  }, []);
-
-  const game = session?.game;
-  const config = session?.config;
-  const language = session?.language ?? defaultLanguage;
-  const translation = useMemo(() => translationFor(language), [language]);
-  const { direction, t, webLocale } = translation;
-  const deadline = game?.stage === 'clues' ? game.until : null;
-  const sound = config?.sound ?? true;
-  const size = dimensions(width, height, !!game);
-
-  useEffect(() => () => {
-    const { tap, accent } = sounds.current;
-    sounds.current = {};
-    tap?.remove();
-    accent?.remove();
-  }, []);
-
-  useEffect(() => {
-    let mounted = true;
-    void loadSession().then(saved => {
-      if (mounted) {
-        setClockNow(Date.now());
-        setSession(saved);
-      }
-    });
-    return () => { mounted = false; };
-  }, []);
-
-  useEffect(() => {
-    if (session) void saveSession(session);
-  }, [session]);
-
-  useEffect(() => {
-    if (Platform.OS === 'web') document.documentElement.lang = language;
-  }, [language]);
-
-  useEffect(() => {
-    const request = new AbortController();
-    void loadWordLists(request.signal).then(lists => {
-      if (lists && !request.signal.aborted) setWordLists(lists);
-    }).catch(() => {
-      // The bundled word lists are already ready to play.
-    });
-    return () => request.abort();
-  }, []);
-
-  useEffect(() => {
-    function conceal() {
-      setCard(previous => previous.exposed ? covered : previous);
-    }
-    const change = AppState.addEventListener('change', conceal);
-    const blur = Platform.OS === 'android' ? AppState.addEventListener('blur', conceal) : null;
-    if (Platform.OS === 'web') {
-      window.addEventListener('blur', conceal);
-      window.addEventListener('pagehide', conceal);
-    }
-    return () => {
-      change.remove();
-      blur?.remove();
-      if (Platform.OS === 'web') {
-        window.removeEventListener('blur', conceal);
-        window.removeEventListener('pagehide', conceal);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (deadline === null) return;
-    let expired = false;
-    function tick() {
-      const now = Date.now();
-      setClockNow(now);
-      if (deadline === null || now < deadline || expired) return;
-      expired = true;
-      if (sound) playSound(true);
-      AccessibilityInfo.announceForAccessibility?.(t('timeUp'));
-      setSession(current => current?.game?.until === deadline
-        ? { ...current, game: { ...current.game, seconds: 0, until: null } }
-        : current);
-    }
-    const interval = setInterval(tick, 250);
-    const appState = AppState.addEventListener('change', state => {
-      if (state === 'active') tick();
-    });
-    return () => {
-      clearInterval(interval);
-      appState.remove();
-    };
-  }, [deadline, playSound, sound, t]);
-
-  useEffect(() => {
-    scroll.current?.scrollTo({ y: 0, animated: false });
-  }, [game?.stage, game?.revealIndex, game?.voteIndex, card.exposed]);
-
-  function open(next: DialogName) {
-    setCard(previous => previous.exposed ? covered : previous);
-    resumeOnClose.current = !!(game?.stage === 'clues' && game.until !== null && (next === 'menu' || next === 'rules'));
-    if (resumeOnClose.current && session && game) {
-      setSession({ ...session, game: toggleClock(game) });
-    }
-    setDialog(next);
-  }
-
-  function close() {
-    setDialog(null);
-    if (resumeOnClose.current && session && game?.stage === 'clues' && game.until === null) {
-      setClockNow(Date.now());
-      setSession({ ...session, game: toggleClock(game) });
-    }
-    resumeOnClose.current = false;
-  }
-
-  function updateConfig(values: Partial<Config>, nextLanguage: Language = language) {
-    if (!session) return;
-    setSession({ ...session, language: nextLanguage, config: { ...session.config, ...values } });
-    setDialog(null);
-  }
-
-  function changeCount(field: 'players' | 'imposters', direction: number) {
-    if (!config) return;
-    const players = field === 'players' ? Math.min(16, Math.max(3, config.players + direction)) : config.players;
-    const imposters = Math.max(1, Math.min(maxSpies(players), config.imposters + (field === 'imposters' ? direction : 0)));
-    updateConfig({ players, imposters });
-    const adjusted = field === 'players' && config.imposters !== imposters;
-    AccessibilityInfo.announceForAccessibility?.(t(adjusted ? 'adjustedCounts' : 'counts', { players, imposters }));
-  }
-
-  function deal(names: string[]) {
-    if (!session) return;
-    const used = session.used.slice();
-    const displayNames = Array.from({ length: session.config.players }, (_, id) =>
-      names[id]?.trim() || t('playerName', { number: id + 1 }));
-    const next = start(session.config, displayNames, used, undefined, wordLists);
-    setCard(covered);
-    setDialog(null);
-    setSession({ ...session, names, used, game: next });
-  }
-
-  function changeRound(next: Game | null) {
-    if (!session) return;
-    setCard(covered);
-    setSession(current => current === session ? { ...session, game: next } : current);
-  }
-
-  function endRound(showResult: boolean) {
-    setDialog(null);
-    resumeOnClose.current = false;
-    changeRound(showResult && game ? finish(game, 'stop') : null);
-  }
-
-  function toggleSound() {
-    if (!config) return;
-    const enabled = !config.sound;
-    updateConfig({ sound: enabled });
-    if (enabled) playSound();
-    AccessibilityInfo.announceForAccessibility?.(t(enabled ? 'soundOn' : 'soundOff'));
-  }
-
-  const ready = !!session && !!config && (Platform.OS === 'web' || fontsLoaded || !!fontError);
-  const top = Math.max(size.toolTop, insets.top);
-  const horizontal = Math.max(size.toolInset, insets.left, insets.right);
-  const screen = (
-    <ClickSound.Provider value={strong => { if (sound) playSound(strong); }}>
-      <View {...webLocale} style={[local.screen, { direction }]}>
-        <StatusBar style="light" />
-        {session && <Night width={width} height={height} />}
-        {ready && (
-          <>
-            <ScrollView ref={scroll} style={local.scroll} showsVerticalScrollIndicator={false}
-              contentContainerStyle={[local.content, {
-                paddingTop: size.top + insets.top, paddingBottom: Math.max(size.bottom, insets.bottom),
-              }]}>
-              <Brand width={size.brand} marginBottom={size.brandGap} />
-              <View style={{ width: size.surface }}>
-                {game ? (
-                  <Round
-                    game={game} config={config} size={size} exposed={card.exposed} picked={card.picked}
-                    seconds={Math.min(game.seconds, secondsLeft(game, clockNow))}
-                    onReveal={() => setCard({ exposed: true, picked: null })}
-                    onHide={() => {
-                      if (game.stage !== 'deal') return;
-                      const next = { ...game, revealIndex: game.revealIndex + 1 };
-                      changeRound(next.revealIndex >= config.players ? beginClues(next, config) : next);
-                    }}
-                    onClock={() => {
-                      const now = Date.now();
-                      setClockNow(now);
-                      changeRound(toggleClock(game, now));
-                    }}
-                    onBeginVote={() => changeRound(beginVote(game, config))}
-                    onPick={picked => setCard(current => ({ ...current, picked }))}
-                    onConfirmVote={() => {
-                      if (card.picked === null) return;
-                      changeRound(game.stage === 'ballot' ? vote(game, config, card.picked) : resolveVote(game, config, card.picked));
-                    }}
-                    onTie={() => changeRound(resolveVote(game, config, null))}
-                    onNextClues={() => changeRound(beginClues(game, config))}
-                    onGuess={correct => changeRound(finish(game, correct ? 'spies' : 'group'))}
-                    onAgain={() => deal(session.names)}
-                    onQuit={() => endRound(false)}
-                  />
-                ) : <Setup config={config} size={size} changeCount={changeCount} open={open} />}
-              </View>
-            </ScrollView>
-            <View pointerEvents="box-none" style={[local.toolbar, { top, left: horizontal, right: horizontal }]}>
-              <Button variant="tool" label={t('rules')} icon="book" iconSize={20}
-                style={[local.rules, { height: size.toolHeight }]} onPress={() => open('rules')} />
-              <View style={local.tools}>
-                <Button variant="tool" label={t(sound ? 'turnSoundOff' : 'turnSoundOn')} icon={sound ? 'speaker' : 'mute'}
-                  style={{ height: size.toolHeight, minWidth: size.toolHeight }} iconOnly silent onPress={toggleSound} />
-                <Button variant="tool" label={t(game ? 'menu' : 'settings')} icon={game ? 'home' : 'gear'}
-                  style={{ height: size.toolHeight, minWidth: size.toolHeight }} iconOnly
-                  onPress={() => game?.stage === 'end' ? endRound(false) : open(game ? 'menu' : 'settings')} />
-              </View>
-            </View>
-            {dialog && (
-              <GameDialog dialog={dialog} config={config} names={session.names} wordLists={wordLists} onClose={close}
-                onSave={updateConfig} onDeal={deal} onResolve={() => endRound(true)} onQuit={() => endRound(false)} />
-            )}
-          </>
-        )}
-      </View>
-    </ClickSound.Provider>
-  );
-  return <GameTranslation.Provider value={translation}>{screen}</GameTranslation.Provider>;
+export function generateMetadata(): Metadata {
+  return { title: 'Spiele' };
 }
 
-const local = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#071562' },
-  scroll: { flex: 1 },
-  content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
-  toolbar: { position: 'absolute', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  rules: { paddingHorizontal: 15 },
-  tools: { flexDirection: 'row', gap: 10 },
+function GameCard({ game, width }: { game: (typeof games)[number]; width: number }) {
+  const { t, rtl } = useGameTranslation();
+  const [focused, setFocused] = useState(false);
+  const title = t(game.title);
+  const description = t(game.description);
+  const groupSize = t(game.groupSize);
+  const action = t('playGame');
+
+  return (
+    <Link href={game.route} asChild>
+      <Pressable
+        accessibilityRole="link"
+        accessibilityLabel={`${title}. ${description} ${groupSize}. ${action}`}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        style={StyleSheet.flatten(width ? { width } : styles.initialCardWidth)}>
+        {({ pressed }) => (
+          <View style={[styles.card, width ? { minHeight: width } : styles.initialSquare, focused && styles.focus, pressed && styles.pressed]}>
+            <View style={styles.artwork} importantForAccessibility="no-hide-descendants" aria-hidden>
+              <View style={styles.artworkBack} />
+              <View style={styles.artworkFront}>
+                <Image source={game.artwork} contentFit="contain" style={styles.logo} />
+              </View>
+            </View>
+            <View style={styles.details}>
+              <Text accessibilityRole="header" aria-level={2} style={[styles.gameTitle, rtl && styles.rtlText]}>{title}</Text>
+              <Text style={[styles.description, rtl && styles.rtlText]}>{description}</Text>
+              <View style={styles.cardFooter}>
+                <View style={styles.group}>
+                  <Icon name="users" size={16} color={palette.primary} />
+                  <Text style={styles.groupText}>{groupSize}</Text>
+                </View>
+                <View style={styles.play}>
+                  <Icon name="play" size={14} color={palette.white} />
+                  <Text style={styles.action}>{action}</Text>
+                </View>
+              </View>
+            </View>
+          </View>
+        )}
+      </Pressable>
+    </Link>
+  );
+}
+
+function LanguageChoice({ code, disabled, onSelect }: {
+  code: Language; disabled: boolean; onSelect: (code: Language) => void;
+}) {
+  const { language } = useGameTranslation();
+  const [focused, setFocused] = useState(false);
+  const selected = code === language;
+  const webLanguage = Platform.OS === 'web' ? { lang: code } : {};
+
+  return (
+    <Pressable
+      {...webLanguage}
+      accessibilityLanguage={code}
+      accessibilityRole="button"
+      accessibilityState={{ disabled, selected }}
+      aria-pressed={selected}
+      accessibilityLabel={languages[code]}
+      disabled={disabled}
+      onPress={() => onSelect(code)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={({ pressed }) => [styles.languageChoice, selected && styles.selected, focused && styles.focus, pressed && styles.pressed]}>
+      <Text style={[styles.languageText, selected && styles.selectedText]}>{languages[code]}</Text>
+    </Pressable>
+  );
+}
+
+export default function GamesScreen() {
+  const [gridWidth, setGridWidth] = useState(0);
+  const insets = useSafeAreaInsets();
+  const { direction, rtl, t, webLocale } = useGameTranslation();
+  const { session, setSession } = useGameSession();
+  const columns = gridWidth >= 864 ? 3 : gridWidth >= 580 ? 2 : 1;
+  const cardWidth = Math.floor((gridWidth - (columns - 1) * gridGap) / columns);
+
+  function selectLanguage(language: Language) {
+    setSession(current => current && current.language !== language ? { ...current, language } : current);
+  }
+
+  return (
+    <View {...webLocale} style={[styles.screen, { direction }]}>
+      <StatusBar style="dark" />
+      <ScrollView contentContainerStyle={[styles.scroll, {
+        paddingTop: insets.top,
+        paddingBottom: insets.bottom,
+        paddingLeft: insets.left + 18,
+        paddingRight: insets.right + 18,
+      }]}>
+        <View style={styles.header}>
+          <Image source={require('@/assets/brand/games-mark.png')} contentFit="contain" loading="eager"
+            style={styles.mark} accessible={false} aria-hidden />
+          <View role="group" accessibilityLabel={t('language')} style={styles.languageChoices}>
+            {Object.keys(languages).filter(isLanguage).map(code => (
+              <LanguageChoice key={code} code={code} disabled={!session} onSelect={selectLanguage} />
+            ))}
+          </View>
+        </View>
+        <View style={styles.content}>
+          <Text accessibilityRole="header" aria-level={1} style={[styles.heading, rtl && styles.rtlText]}>{t('games')}</Text>
+          <View style={styles.games} onLayout={event => setGridWidth(event.nativeEvent.layout.width)}>
+            {games.map(game => <GameCard key={game.id} game={game} width={cardWidth} />)}
+          </View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: palette.canvas },
+  scroll: { flexGrow: 1, alignItems: 'center' },
+  header: {
+    width: '100%', maxWidth: 1060, flexDirection: 'row', flexWrap: 'wrap',
+    alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingVertical: 18,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.border,
+  },
+  mark: { width: 48, height: 48 },
+  content: { width: '100%', maxWidth: 1060, gap: 22, paddingTop: 38, paddingBottom: 52 },
+  heading: { color: palette.ink, fontSize: 52, fontWeight: '800', textAlign: 'left' },
+  games: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: gridGap },
+  initialCardWidth: { width: '100%', maxWidth: 342 },
+  initialSquare: { aspectRatio: 1 },
+  card: {
+    borderWidth: 2, borderColor: palette.border, borderRadius: 24, padding: 12, gap: 12,
+    backgroundColor: palette.surface, boxShadow: '0px 8px 26px #153B3610',
+  },
+  artwork: {
+    minHeight: 85, flexGrow: 1, borderRadius: 15, overflow: 'hidden',
+    justifyContent: 'center', alignItems: 'center', backgroundColor: palette.mint,
+  },
+  artworkBack: {
+    position: 'absolute', start: '14%', top: '15%', width: '72%', height: '71%', borderRadius: 13,
+    backgroundColor: palette.mintStrong, transform: [{ translateX: -10 }, { rotate: '-7deg' }],
+  },
+  artworkFront: {
+    position: 'absolute', start: '11%', top: '12%', width: '78%', height: '76%', alignItems: 'center', justifyContent: 'center',
+    borderRadius: 13, backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border,
+    transform: [{ translateX: 6 }, { rotate: '4deg' }],
+  },
+  logo: { width: '88%', height: '90%' },
+  details: { gap: 7, paddingHorizontal: 2, paddingBottom: 2 },
+  gameTitle: { color: palette.ink, fontSize: 21, fontWeight: '800', textAlign: 'left' },
+  description: { color: palette.muted, fontSize: 14, lineHeight: 20, textAlign: 'left' },
+  cardFooter: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginTop: 4 },
+  group: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1,
+    borderRadius: 16, backgroundColor: palette.gold, paddingVertical: 6, paddingHorizontal: 9,
+  },
+  groupText: { color: palette.ink, fontSize: 13, fontWeight: '700', flexShrink: 1 },
+  play: {
+    flexDirection: 'row', alignItems: 'center', gap: 7, minHeight: 44,
+    borderRadius: 22, backgroundColor: palette.primary, paddingHorizontal: 13,
+  },
+  action: { color: palette.white, fontWeight: '800', fontSize: 14, flexShrink: 1 },
+  languageChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  languageChoice: {
+    minHeight: 44, justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 22,
+    borderWidth: 2, borderColor: 'transparent',
+  },
+  languageText: { color: palette.muted, fontSize: 14, fontWeight: '600' },
+  selected: { backgroundColor: palette.mint },
+  selectedText: { color: palette.ink },
+  focus: { borderColor: palette.primary },
+  pressed: { opacity: .82 },
+  rtlText: { textAlign: 'right' },
 });
