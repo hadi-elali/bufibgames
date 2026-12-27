@@ -25,6 +25,12 @@ In the output, you'll find options to open the app in a
 
 You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
 
+## Supabase
+
+In `.env`, set `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_KEY` to the Project URL and Publishable Key from the **Connect** dialog in your Supabase dashboard. The Expo app loads these values for the client exported from `src/lib/supabase.ts`. Reload the app after editing `.env`.
+
+Apply the [word-list migration](supabase/migrations/20261227140000_create_word_lists.sql) to that project. It seeds the categories and difficulty levels in `public.shia_imposter_word_lists` and grants app clients read access. Edit the word arrays in the Supabase Table Editor to update the catalog. Each app launch fetches the latest lists and uses the bundled words for any unavailable list. Player names, custom words, and game progress are stored locally.
+
 ## Get a fresh project
 
 When you're ready, run:
@@ -54,3 +60,4 @@ Join our community of developers creating universal apps.
 
 - [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
 - [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+# shia-imposter

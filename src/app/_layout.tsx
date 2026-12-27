@@ -1,18 +1,30 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Slot } from 'expo-router';
+import { useEffect } from 'react';
+import { AppState, Platform } from 'react-native';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
+import { supabase } from '@/lib/supabase';
 
-SplashScreen.preventAutoHideAsync();
+export default function RootLayout() {
+  useEffect(() => {
+    const auth = supabase?.auth;
+    if (!auth || Platform.OS === 'web') return;
 
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
-  );
+    const updateSessionRefresh = (state: typeof AppState.currentState) => {
+      if (state === 'active') {
+        void auth.startAutoRefresh();
+      } else {
+        void auth.stopAutoRefresh();
+      }
+    };
+
+    const subscription = AppState.addEventListener('change', updateSessionRefresh);
+    updateSessionRefresh(AppState.currentState);
+
+    return () => {
+      subscription.remove();
+      void auth.stopAutoRefresh();
+    };
+  }, []);
+
+  return <Slot />;
 }
