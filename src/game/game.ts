@@ -19,6 +19,7 @@ type Winner = 'group' | 'spies' | 'stop';
 export type Game = {
   word: string;
   displayWord?: string;
+  displayHint?: string;
   category: string;
   alive: number[];
   spies: number[];
@@ -43,7 +44,7 @@ export const minuteOptions = [0, 1, 2, 3, 5, 8, 10];
 
 export const defaultConfig = (): Config => ({
   players: 5, imposters: 1, themes: allThemes.slice(), level: 3, minutes: 3, custom: [],
-  categoryHint: false, lastChance: false, ballot: false, sound: true,
+  categoryHint: true, lastChance: false, ballot: false, sound: true,
 });
 
 export const maxSpies = (count: number) => Math.min(3, Math.floor((count - 1) / 2));
@@ -105,9 +106,16 @@ export function start(config: Config, names: string[], used: string[], random = 
   };
 }
 
+export function chooseClueStarter(game: Game, random = Math.random) {
+  const eligible = game.alive.filter(id => !game.spies.includes(id));
+  if (!eligible.length) throw Error('Niemand kann die Hinweisrunde beginnen');
+  const alternatives = eligible.filter(id => id !== game.lastStarter);
+  const choices = alternatives.length ? alternatives : eligible;
+  return choices[Math.floor(random() * choices.length)];
+}
+
 export function beginClues(game: Game, config: Config, random = Math.random): Game {
-  const possible = game.alive.filter(id => id !== game.lastStarter);
-  const starter = possible[Math.floor(random() * possible.length)];
+  const starter = chooseClueStarter(game, random);
   return {
     ...game, starter, lastStarter: starter, stage: 'clues', turn: game.turn + 1,
     seconds: config.minutes * 60, until: null, clockStarted: false,

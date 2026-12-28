@@ -5,12 +5,12 @@ import type { TranslationKey } from '@/game/i18n';
 
 type GameEntry = {
   id: string;
-  route: Href;
   title: TranslationKey;
+} & ({
+  route: Href;
   description: TranslationKey;
   groupSize: TranslationKey;
-  artwork: ImageProps['source'];
-};
+} | { route?: never }) & ({ artwork: ImageProps['source'] } | { symbol: string });
 
 export const games: readonly GameEntry[] = [
   {
@@ -21,4 +21,14 @@ export const games: readonly GameEntry[] = [
     groupSize: 'imposterGroupSize',
     artwork: require('@/assets/game/logo.webp'),
   },
+  {
+    id: 'hangman',
+    route: '/games/hangman',
+    title: 'hangman',
+    description: 'hangmanDescription',
+    groupSize: 'hangmanGroupSize',
+    symbol: 'A _ _',
+  },
+  { id: 'quizduell', title: 'quizDuel', symbol: '?' },
+  { id: 'crossword', title: 'crossword', symbol: '▦' },
 ];

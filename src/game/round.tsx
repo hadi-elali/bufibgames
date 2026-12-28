@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
@@ -82,6 +82,21 @@ function CardBack({ secretVote, onReveal }: { secretVote: boolean; onReveal: () 
   );
 }
 
+function RoleHint({ hint }: { hint: string }) {
+  const { t } = useGameTranslation();
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <>
+      <Button variant="link" label={t(visible ? 'hideHint' : 'showHint')}
+        textStyle={!visible && local.showHint} onPress={() => setVisible(current => !current)} />
+      <View accessibilityLiveRegion="polite" style={local.hint}>
+        {visible && <Text style={local.topic}>{hint}</Text>}
+      </View>
+    </>
+  );
+}
+
 export function Round(props: RoundProps) {
   const { language, t } = useGameTranslation();
   const { config, game, size, exposed, picked, seconds } = props;
@@ -116,7 +131,11 @@ export function Round(props: RoundProps) {
               </View>
               <Text style={local.roleLabel}>{t(isSpy ? 'yourRole' : 'yourWord')}</Text>
               <Text style={[heading, local.word]}>{isSpy ? t('imposter') : word}</Text>
-              <Text style={local.topic}>{!isSpy || config.categoryHint ? categoryLabel(game.category, t) : t('noWord')}</Text>
+              {isSpy && config.categoryHint ? (
+                <RoleHint key={playerId} hint={game.displayHint || categoryLabel(game.category, t)} />
+              ) : (
+                <Text style={local.topic}>{isSpy ? t('noWord') : categoryLabel(game.category, t)}</Text>
+              )}
             </View>
             <Body>{t(isSpy ? 'imposterHint' : 'wordHint')}</Body>
             {props.coverAction && <View style={action}>{props.coverAction}</View>}
@@ -293,6 +312,8 @@ const local = StyleSheet.create({
   shortFace: { minHeight: 160, padding: 12, gap: 5 },
   roleLabel: { fontFamily: bold, fontSize: 16, color: palette.primary },
   word: { maxWidth: '100%' },
+  hint: { maxWidth: '100%' },
+  showHint: { color: '#A3440B' },
   topic: { fontFamily: bold, fontSize: 16, color: palette.primary, backgroundColor: palette.surface, borderRadius: 20, paddingHorizontal: 13, paddingVertical: 5, overflow: 'hidden', textAlign: 'center' },
   clockBox: {
     marginTop: 19, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center',

@@ -9,6 +9,10 @@ export const { ink, muted } = palette;
 export const link = palette.primary;
 export const bold = 'GameNunitoBold';
 export const regular = 'GameNunito';
+export const gameFonts = {
+  [regular]: require('@/assets/game/Nunito-Regular.ttf'),
+  [bold]: require('@/assets/game/Nunito-Bold.ttf'),
+};
 
 export const ClickSound = createContext<(strong?: boolean) => void>(() => {});
 export const useClickSound = () => useContext(ClickSound);

@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { palette } from '@/constants/palette';
@@ -10,6 +11,24 @@ import { bold, Board, Button, ink, link, muted, styles } from './ui';
 import { sets } from './words';
 
 const logo = require('../../assets/game/logo.webp');
+const skyline = require('../../assets/game/skyline.webp');
+const nightSky = '#0A195F';
+
+export function GameBackground({ width, height }: { width: number; height: number }) {
+  const fillsScreen = width / height >= 1.4;
+  const skylineHeight = fillsScreen ? height : Math.min(width * .66, height * .6);
+
+  return (
+    <View pointerEvents="none" aria-hidden style={local.background}>
+      <View style={[local.skyline, { height: skylineHeight }]}>
+        <Image source={skyline} contentFit="cover" contentPosition="bottom" style={StyleSheet.absoluteFill} />
+        {!fillsScreen && (
+          <LinearGradient colors={[nightSky, '#0A195F00']} style={local.skylineFade} />
+        )}
+      </View>
+    </View>
+  );
+}
 
 export function Brand({ width, marginBottom }: { width: number; marginBottom: number }) {
   const { t } = useGameTranslation();
@@ -156,6 +175,9 @@ export function Setup({ config, size, changeCount, open }: SetupProps) {
 }
 
 const local = StyleSheet.create({
+  background: { ...StyleSheet.absoluteFill, backgroundColor: nightSky },
+  skyline: { position: 'absolute', bottom: 0, left: 0, right: 0 },
+  skylineFade: { height: '30%' },
   setupRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 0 },
   setupChoice: { borderWidth: 0, borderRadius: 0, paddingVertical: 0, paddingHorizontal: 0, backgroundColor: 'transparent' },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.border },
@@ -166,7 +188,10 @@ const local = StyleSheet.create({
   mirrored: { transform: [{ scaleX: -1 }] },
   unavailable: { color: muted },
   number: { color: ink, fontFamily: bold, textAlign: 'center', fontVariant: ['tabular-nums'] },
-  quick: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
+  quick: {
+    alignSelf: 'center', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7,
+    paddingHorizontal: 10, paddingVertical: 4, borderRadius: 16, backgroundColor: palette.surface,
+  },
   quickText: { color: muted, fontFamily: bold, fontSize: 15 },
   dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: muted, marginHorizontal: 2 },
 });

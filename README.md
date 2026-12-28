@@ -28,3 +28,5 @@ EXPO_PUBLIC_SUPABASE_KEY=<publishable-key>
 ```
 
 Nach Änderungen an `.env` den Entwicklungsserver neu starten oder die Website neu exportieren. Die App liest beim Start die aktiven Kategorien aus `public.categories`, die aktiven Begriffe aus `public.terms` und ihre Übersetzungen aus `public.term_translations`. Fehlt eine Liste oder ist Supabase nicht erreichbar, verwendet das Spiel dafür die eingebauten Begriffe. Spielernamen, eigene Begriffe und der Spielstand bleiben lokal.
+
+Im bestehenden Supabase-Katalog steht der Imposter-Tipp in `public.term_translations.hint`. Pro Begriff und Sprache lässt sich dort ein eigener Tipp eintragen. Die Migration füllt die bisherigen Kategorienamen als Startwerte ein. Bei leerem Tipp oder ohne Supabase-Katalog zeigt das Spiel die Kategorie.

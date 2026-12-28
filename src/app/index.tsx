@@ -11,6 +11,7 @@ import { Icon } from '@/game/icons';
 import { isLanguage, languages, useGameTranslation, type Language } from '@/game/i18n';
 import { useGameSession } from '@/game/session';
 import { games } from '@/games/catalog';
+import { canPlayHangman, useHangmanStatus } from '@/games/hangman/catalog';
 
 const gridGap = 18;
 
@@ -18,13 +19,52 @@ export function generateMetadata(): Metadata {
   return { title: 'Spiele' };
 }
 
-function GameCard({ game, width }: { game: (typeof games)[number]; width: number }) {
+function GameCard({ game, width, available }: { game: (typeof games)[number]; width: number; available: boolean }) {
   const { t, rtl } = useGameTranslation();
   const [focused, setFocused] = useState(false);
   const title = t(game.title);
-  const description = t(game.description);
-  const groupSize = t(game.groupSize);
+  const playable = available && !!game.route;
+  const description = game.route ? t(game.description) : undefined;
+  const groupSize = game.route ? t(game.groupSize) : undefined;
   const action = t('playGame');
+  const cardWidth = width ? { width } : styles.initialCardWidth;
+  const cardHeight = width ? { minHeight: width } : styles.initialSquare;
+  const content = (
+    <>
+      <View style={styles.artwork} importantForAccessibility="no-hide-descendants" aria-hidden>
+        <View style={styles.artworkBack} />
+        <View style={styles.artworkFront}>
+          {'artwork' in game ? (
+            <Image source={game.artwork} contentFit="contain" style={styles.logo} />
+          ) : (
+            <Text style={styles.placeholderSymbol}>{game.symbol}</Text>
+          )}
+        </View>
+      </View>
+      <View style={styles.details}>
+        <Text accessibilityRole="header" aria-level={2} style={[styles.gameTitle, rtl && styles.rtlText]}>{title}</Text>
+        <Text style={[styles.description, rtl && styles.rtlText]}>
+          {playable ? description : t('gameUnavailable')}
+        </Text>
+        {playable && (
+          <View style={styles.cardFooter}>
+            <View style={styles.group}>
+              <Icon name="users" size={16} color={palette.primary} />
+              <Text style={styles.groupText}>{groupSize}</Text>
+            </View>
+            <View style={styles.play}>
+              <Icon name="play" size={14} color={palette.white} />
+              <Text style={styles.action}>{action}</Text>
+            </View>
+          </View>
+        )}
+      </View>
+    </>
+  );
+
+  if (!playable || !game.route) {
+    return <View style={[styles.card, cardWidth, cardHeight]}>{content}</View>;
+  }
 
   return (
     <Link href={game.route} asChild>
@@ -33,29 +73,10 @@ function GameCard({ game, width }: { game: (typeof games)[number]; width: number
         accessibilityLabel={`${title}. ${description} ${groupSize}. ${action}`}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        style={StyleSheet.flatten(width ? { width } : styles.initialCardWidth)}>
+        style={cardWidth}>
         {({ pressed }) => (
-          <View style={[styles.card, width ? { minHeight: width } : styles.initialSquare, focused && styles.focus, pressed && styles.pressed]}>
-            <View style={styles.artwork} importantForAccessibility="no-hide-descendants" aria-hidden>
-              <View style={styles.artworkBack} />
-              <View style={styles.artworkFront}>
-                <Image source={game.artwork} contentFit="contain" style={styles.logo} />
-              </View>
-            </View>
-            <View style={styles.details}>
-              <Text accessibilityRole="header" aria-level={2} style={[styles.gameTitle, rtl && styles.rtlText]}>{title}</Text>
-              <Text style={[styles.description, rtl && styles.rtlText]}>{description}</Text>
-              <View style={styles.cardFooter}>
-                <View style={styles.group}>
-                  <Icon name="users" size={16} color={palette.primary} />
-                  <Text style={styles.groupText}>{groupSize}</Text>
-                </View>
-                <View style={styles.play}>
-                  <Icon name="play" size={14} color={palette.white} />
-                  <Text style={styles.action}>{action}</Text>
-                </View>
-              </View>
-            </View>
+          <View style={[styles.card, cardHeight, focused && styles.focus, pressed && styles.pressed]}>
+            {content}
           </View>
         )}
       </Pressable>
@@ -94,6 +115,7 @@ export default function GamesScreen() {
   const insets = useSafeAreaInsets();
   const { direction, rtl, t, webLocale } = useGameTranslation();
   const { session, setSession } = useGameSession();
+  const hangmanStatus = useHangmanStatus();
   const columns = gridWidth >= 864 ? 3 : gridWidth >= 580 ? 2 : 1;
   const cardWidth = Math.floor((gridWidth - (columns - 1) * gridGap) / columns);
 
@@ -122,7 +144,10 @@ export default function GamesScreen() {
         <View style={styles.content}>
           <Text accessibilityRole="header" aria-level={1} style={[styles.heading, rtl && styles.rtlText]}>{t('games')}</Text>
           <View style={styles.games} onLayout={event => setGridWidth(event.nativeEvent.layout.width)}>
-            {games.map(game => <GameCard key={game.id} game={game} width={cardWidth} />)}
+            {games.map(game => game.id === 'hangman' && hangmanStatus === 'hidden' ? null : (
+              <GameCard key={game.id} game={game} width={cardWidth}
+                available={game.id !== 'hangman' || canPlayHangman(hangmanStatus)} />
+            ))}
           </View>
         </View>
       </ScrollView>
@@ -162,6 +187,7 @@ const styles = StyleSheet.create({
     transform: [{ translateX: 6 }, { rotate: '4deg' }],
   },
   logo: { width: '88%', height: '90%' },
+  placeholderSymbol: { color: palette.primary, fontSize: 44, fontWeight: '800', writingDirection: 'ltr' },
   details: { gap: 7, paddingHorizontal: 2, paddingBottom: 2 },
   gameTitle: { color: palette.ink, fontSize: 21, fontWeight: '800', textAlign: 'left' },
   description: { color: palette.muted, fontSize: 14, lineHeight: 20, textAlign: 'left' },

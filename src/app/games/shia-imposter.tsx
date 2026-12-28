@@ -8,21 +8,17 @@ import { AccessibilityInfo, AppState, Platform, Pressable, ScrollView, StyleShee
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { palette } from '@/constants/palette';
-import { Brand, dimensions, Setup } from '@/game/board';
+import { Brand, dimensions, GameBackground, Setup } from '@/game/board';
 import { GameDialog, type DialogName } from '@/game/dialogs';
 import { beginClues, beginVote, finish, maxSpies, resolveVote, secondsLeft, start, toggleClock, vote, type Config, type Game } from '@/game/game';
 import { Icon } from '@/game/icons';
 import { useGameTranslation, type Language } from '@/game/i18n';
 import { Round } from '@/game/round';
 import { useGameSession } from '@/game/session';
-import { Button, ClickSound, styles } from '@/game/ui';
-import { catalogWord, loadWordCatalog, type WordCatalog } from '@/game/word-catalog';
+import { Button, ClickSound, gameFonts, styles } from '@/game/ui';
+import { catalogTerm, loadWordCatalog, type WordCatalog } from '@/game/word-catalog';
 import { bundledWordLists } from '@/game/words';
 
-const fonts = {
-  GameNunito: require('@/assets/game/Nunito-Regular.ttf'),
-  GameNunitoBold: require('@/assets/game/Nunito-Bold.ttf'),
-};
 const covered = { exposed: false, picked: null as number | null };
 const tapSource = require('@/assets/game/tap.wav');
 const accentSource = require('@/assets/game/accent.wav');
@@ -37,7 +33,7 @@ export function generateMetadata(): Metadata {
 export default function GameScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const [fontsLoaded, fontError] = useFonts(fonts);
+  const [fontsLoaded, fontError] = useFonts(gameFonts);
   const { session, setSession } = useGameSession();
   const [catalog, setCatalog] = useState<WordCatalog | null>(null);
   const [dialog, setDialog] = useState<DialogName | null>(null);
@@ -172,8 +168,8 @@ export default function GameScreen() {
     const used = session.used.slice();
     const displayNames = Array.from({ length: session.config.players }, (_, id) =>
       names[id]?.trim() || t('playerName', { number: id + 1 }));
-    const next = start(session.config, displayNames, used, undefined, wordLists);
-    next.displayWord = catalogWord(catalog, next.word, next.category, language);
+    const round = start(session.config, displayNames, used, undefined, wordLists);
+    const next = { ...round, ...catalogTerm(catalog, round.word, round.category, language) };
     setCard(covered);
     setDialog(null);
     setSession({ ...session, names, used, game: next });
@@ -213,7 +209,8 @@ export default function GameScreen() {
   return (
     <ClickSound.Provider value={strong => { if (sound) playSound(strong); }}>
       <View {...webLocale} style={[local.screen, { direction }]}>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
+        <GameBackground width={width} height={height} />
         <View pointerEvents="box-none" style={[local.toolbar, { top, left: horizontal, right: horizontal }]}>
           <Link href="/" dismissTo asChild>
             <Pressable
@@ -295,7 +292,7 @@ export default function GameScreen() {
 }
 
 const local = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: palette.canvas },
+  screen: { flex: 1 },
   scroll: { flex: 1 },
   content: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
   coverFooter: { alignSelf: 'center', paddingTop: 8 },

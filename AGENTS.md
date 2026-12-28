@@ -1,5 +1,9 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## Project handoff
+
+Read `PROJEKTVERLAUF.md` at the start of every task. After each task, append a dated entry describing the work, checks and results, and any open issues or handoff notes. Update the current project status when it changes. Record only verified facts, identify the assistant/model when known, and never include secrets. Preserve earlier entries and other people's uncommitted changes. This applies to every LLM working on the project, including documentation-only work.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:

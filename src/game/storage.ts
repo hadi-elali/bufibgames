@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
-import { customIndex, defaultConfig, maxSpies, minuteOptions, pool, type Config, type Game } from './game';
+import { chooseClueStarter, customIndex, defaultConfig, maxSpies, minuteOptions, pool, type Config, type Game } from './game';
 import { defaultLanguage, isLanguage, type Language } from './i18n';
 
 export type Session = {
@@ -48,12 +48,13 @@ function validGame(value: unknown, config: Config): value is Game {
   return typeof stage === 'string' && ['deal', 'clues', 'vote', 'ballot', 'out', 'tied', 'guess', 'end'].includes(stage) &&
     typeof word === 'string' && typeof category === 'string' &&
     (value.displayWord === undefined || typeof value.displayWord === 'string') &&
+    (value.displayHint === undefined || typeof value.displayHint === 'string') &&
     strings(names) && names.length === config.players && ids(alive) && ids(spies) && spies.length === config.imposters &&
     integer(revealIndex, 0, stage === 'deal' ? maxId : config.players) &&
     integer(voteIndex, 0, stage === 'ballot' ? alive.length - 1 : config.players) &&
     Array.isArray(counts) && (stage !== 'ballot' || counts.length === config.players) &&
     counts.every(count => integer(count, 0, config.players)) &&
-    (stage === 'clues' ? isId(starter) : starter === null || isId(starter)) &&
+    (stage === 'clues' ? isId(starter) && alive.some(id => !spies.includes(id)) : starter === null || isId(starter)) &&
     (lastStarter === null || isId(lastStarter)) && (stage === 'out' ? isId(out) : out === null || isId(out)) &&
     (until === null || (stage === 'clues' && integer(until, 0, Number.MAX_SAFE_INTEGER))) &&
     integer(value.seconds, 0, config.minutes * 60) && integer(value.turn, 0, Number.MAX_SAFE_INTEGER) &&
@@ -76,7 +77,7 @@ export async function loadSession(): Promise<Session> {
       const savedGame = normalizeWebGame(saved.game);
       return {
         config: Platform.OS === 'web' ? { ...saved.config, sound: fallback.config.sound } : saved.config,
-        game: validGame(savedGame, saved.config) ? savedGame : null,
+        game: validGame(savedGame, saved.config) ? restoreClueStarter(savedGame) : null,
         names: saved.names,
         used: saved.used,
         language: Platform.OS !== 'web' && isLanguage(saved.language) ? saved.language : fallback.language,
@@ -86,6 +87,13 @@ export async function loadSession(): Promise<Session> {
     // Play is still available when local storage is unavailable or unreadable.
   }
   return fallback;
+}
+
+function restoreClueStarter(game: Game): Game {
+  if (game.stage !== 'clues' ||
+      (game.starter !== null && game.alive.includes(game.starter) && !game.spies.includes(game.starter))) return game;
+  const starter = chooseClueStarter(game);
+  return { ...game, starter, lastStarter: starter };
 }
 
 function normalizeWebGame(value: unknown) {

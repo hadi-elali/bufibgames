@@ -63,7 +63,7 @@ function Rules({ config, onClose }: Pick<DialogProps, 'config' | 'onClose'>) {
   const { t } = useGameTranslation();
   const lines: { title: string; copy: string; picture: PictureName }[] = [
     { title: t('rulePhone'), copy: t('rulePhoneCopy'), picture: 'players' },
-    { title: t('ruleWord'), copy: t('ruleWordCopy') + (config.categoryHint ? ' ' + t('ruleCategoryCopy') : ''), picture: 'spies' },
+    { title: t('ruleWord'), copy: t('ruleWordCopy') + (config.categoryHint ? ' ' + t('ruleHintCopy') : ''), picture: 'spies' },
     { title: t('ruleClues'), copy: t('ruleCluesCopy'), picture: 'cards' },
     { title: t('ruleVote'), copy: t(config.ballot ? 'ruleBallotCopy' : 'ruleVoteCopy') + ' ' + t('ruleEliminationCopy'), picture: 'level' },
     { title: t('ruleWin'), copy: t('ruleWinCopy') + (config.lastChance ? ' ' + t('ruleLastChanceCopy') : ''), picture: 'trophy' },
