@@ -41,14 +41,14 @@ export default function HangmanScreen() {
   const level = session?.tasbihLevel ?? 3;
   const missLimit = session?.tasbihMissLimit ?? defaultMissLimit;
   const sound = session?.config.sound ?? true;
-  const words = useHangmanWords(session ? status : 'loading', level, language);
+  const options = { level, missLimit, sound };
+  const setupOptions = setupDraft ?? options;
+  const words = useHangmanWords(session ? status : 'loading', started ? level : setupOptions.level, language);
   const playable = canPlayGame(status);
   const ready = playable && !!session && (fontsLoaded || !!fontError);
   const playSound = useGameSound();
   const click = useCallback((strong?: boolean) => { if (sound) playSound(strong); }, [playSound, sound]);
   const closeDialog = () => setDialog(null);
-  const options = { level, missLimit, sound };
-  const setupOptions = setupDraft ?? options;
 
   function saveOptions(values: HangmanOptions, nextLanguage: Language = language) {
     setSession(current => current && {
@@ -67,7 +67,7 @@ export default function HangmanScreen() {
   if (ready) {
     if (!started) {
       boardContent = (
-        <HangmanSetup values={setupOptions} canStart={words !== null}
+        <HangmanSetup values={setupOptions} canStart={!!words?.length} empty={words?.length === 0}
           onChange={update => setSetupDraft(current => update(current ?? options))}
           onStart={() => {
             saveOptions(setupOptions);

@@ -8,6 +8,7 @@ export default {
   hangman: 'Hangmann - Shia Edition',
   hangmanDescription: 'خمّن كلمات عن الإسلام الشيعي. مع كل خطأ تصبح إحدى حبات المسبحة رمادية.',
   hangmanLoading: 'جارٍ تحميل Hangmann…',
+  noGameWords: 'لا توجد كلمات مفعّلة لهذا الاختيار.',
   hangmanMisses: '%{misses} من %{max} أخطاء',
   hangmanWon: 'فزت! لقد خمّنت الكلمة.',
   hangmanLost: 'خسرت! كانت الكلمة «%{word}».',

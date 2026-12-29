@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
-import { Link } from 'expo-router';
+import { Link, router, useFocusEffect } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -114,6 +114,7 @@ function LanguageChoice({ code, disabled, onSelect }: {
 
 export default function GamesScreen() {
   const [gridWidth, setGridWidth] = useState(0);
+  const logoTaps = useRef({ count: 0, last: 0 });
   const insets = useSafeAreaInsets();
   const { direction, rtl, t, webLocale } = useGameTranslation();
   const { session, setSession } = useGameSession();
@@ -123,6 +124,21 @@ export default function GamesScreen() {
   };
   const columns = gridWidth >= 864 ? 3 : gridWidth >= 580 ? 2 : 1;
   const cardWidth = Math.floor((gridWidth - (columns - 1) * gridGap) / columns);
+
+  useFocusEffect(useCallback(() => () => {
+    logoTaps.current = { count: 0, last: 0 };
+  }, []));
+
+  function tapLogo() {
+    const now = Date.now();
+    const { count, last } = logoTaps.current;
+    const next = now - last <= 1500 ? count + 1 : 1;
+    logoTaps.current = { count: next, last: now };
+    if (next === 5) {
+      logoTaps.current = { count: 0, last: 0 };
+      router.push('/admin');
+    }
+  }
 
   function selectLanguage(language: Language) {
     setSession(current => current && current.language !== language ? { ...current, language } : current);
@@ -138,8 +154,10 @@ export default function GamesScreen() {
         paddingRight: insets.right + 18,
       }]}>
         <View style={styles.header}>
-          <Image source={require('@/assets/brand/games-mark.png')} contentFit="contain" loading="eager"
-            style={styles.mark} accessible={false} aria-hidden />
+          <Pressable accessibilityRole="button" accessibilityLabel="bufib games" onPress={tapLogo} style={styles.markButton}>
+            <Image source={require('@/assets/brand/games-mark.png')} contentFit="contain" loading="eager"
+              style={styles.mark} accessible={false} aria-hidden />
+          </Pressable>
           <View role="group" accessibilityLabel={t('language')} style={styles.languageChoices}>
             {Object.keys(languages).filter(isLanguage).map(code => (
               <LanguageChoice key={code} code={code} disabled={!session} onSelect={selectLanguage} />
@@ -170,6 +188,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.border,
   },
   mark: { width: 48, height: 48 },
+  markButton: { width: 48, height: 48, borderRadius: 10 },
   content: { width: '100%', maxWidth: 1060, gap: 22, paddingTop: 38, paddingBottom: 52 },
   heading: { color: palette.ink, fontSize: 52, fontWeight: '800', textAlign: 'left' },
   games: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', gap: gridGap },

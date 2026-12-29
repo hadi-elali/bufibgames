@@ -13,6 +13,8 @@ Diese Datei ist das gemeinsame, fortlaufende Arbeitsprotokoll für alle LLMs an 
 - Shia Imposter und Hangmann können Supabase-Wortlisten laden und greifen bei fehlenden Listen auf eingebaute Wörter zurück. Hangmann liest bei `published` aktive Einträge auf Deutsch, Englisch, Arabisch oder Farsi. Schwierigkeitsstufe und Fehlerlimit gelten ab der nächsten Runde. Konfiguration erfolgt über lokale Umgebungsvariablen.
 - Der Mehrspiele-Katalog definiert Hangmann unter der Spiel-ID `hangman` mit `coming_soon`. `supabase/hangman_seed_shia.sql` enthält 30 Begriffe zum schiitischen Islam in vier Sprachen. `supabase/hangman_seed_de.sql` enthält die allgemeine deutsche Startwortliste. `supabase/hangman_publish.sql` enthält die separate Freigabe. Der Bereitstellungsstand der verbundenen Datenbank ist offen.
 - Kreuzworträtsel enthält je sechs Rätsel auf Deutsch, Englisch, Arabisch und Farsi. Die Kachel und der Einstieg nutzen `assets/images/crossword-logo.png`. Die Spieleübersicht rahmt das Logo wie bei Shia Imposter ein. App-Sprache, Ton und Schwierigkeitsfilter sind vor und während des Spiels einstellbar. Bei `published` verwendet die App gültige, aktive Rätsel aus dem Supabase-Katalog, sofern welche in der App-Sprache vorhanden sind. `supabase/crossword_seed.sql` enthält die 24 eingebauten Rätsel für den Import. `supabase/crossword_publish.sql` enthält die separate Freigabe.
+- Fünf schnelle Tipps auf das Logo der Spieleübersicht öffnen `/admin` direkt. Das Dashboard speichert bearbeitete Imposter-Kategorien und Hangmann- oder Kreuzworträtsel-Sprachen lokal im Browser oder auf dem Gerät. Die Spiele verwenden für übrige Listen den vorhandenen öffentlichen Katalog oder die eingebauten Startinhalte.
+- Der GitHub-Actions-Workflow für Pages startet beim Push auf `main`. Die einmalige Aktivierung von GitHub Actions als Pages-Quelle und die Supabase-Variablen sind in der README beschrieben.
 - Am 29.12.2026 war `37b670b` („kreuzworträsel“) der sichtbare Commit. Weitere Einstellungsänderungen und der erweiterte Rätselkatalog lagen im Arbeitsverzeichnis.
 
 ## Nachvollziehbare bisherige Entwicklung
@@ -139,6 +141,33 @@ Create one new original transparent game logo for the third title in this exact 
 ```
 
 </details>
+
+### 29.12.2026 – Veröffentlichung auf GitHub Pages geprüft
+
+- **Bearbeitung:** Codex (OpenAI, GPT-6).
+- **Ergebnis:** Für das bestehende Repository `hadi-elali/shia-imposter` ist ein statischer Expo-Export mit `experiments.baseUrl` auf `/shia-imposter` und Veröffentlichung vom Branch `gh-pages` möglich.
+- **Prüfung:** Lint und TypeScript waren erfolgreich. In einer temporären Kopie erzeugte der statische Export die Startseite und die drei Spielseiten. Die lokalen Ressourcen in den vier HTML-Dateien verweisen über den Repository-Pfad auf vorhandene Dateien.
+- **Offen:** Die Pages-Einstellungen und die Veröffentlichung auf GitHub stehen aus. Die Freigabe von Hangmann und Kreuzworträtsel hängt weiterhin vom Supabase-Katalog ab.
+
+### 29.12.2026 – Admin-Dashboard für Spieleinhalte
+
+- Bearbeitet von Codex (OpenAI, GPT-6).
+- Fünf Tipps in Folge auf das Logo öffnen das Dashboard. Nach dem Login lassen sich Imposter-Begriffe, Übersetzungen und Tipps, Hangmann-Wörter sowie Kreuzworträtsel mit Rastervorschau anlegen und bearbeiten. Supabase prüft die Admin-Freigabe serverseitig. Änderungen an einem Rätsel mit seinen Hinweisen werden gemeinsam gespeichert.
+- Lint, TypeScript und Expo-Exporte für Web, iOS und Android waren erfolgreich. Komponententests prüften den Logo-Einstieg, Anmeldung und Zugriff, Eingabeprüfung und Speicherung für alle drei Spiele. PGlite prüfte den Import, die Zugriffsrechte, veraltete Bearbeitungsstände, das Zurückrollen fehlgeschlagener Rätseländerungen und den Lesezugriff aus dem öffentlichen Spielekatalog.
+- Die Migration und die Freischaltung des ersten Kontos im verbundenen Supabase-Projekt sind in der README beschrieben. Die Datenbankprüfung lief lokal.
+
+### 29.12.2026 – Automatische Veröffentlichung auf GitHub Pages eingerichtet
+
+- **Bearbeitung:** Codex (OpenAI, GPT-6).
+- **Ergebnis:** `.github/workflows/pages.yml` exportiert die Expo-Website bei Pushes auf `main` und veröffentlicht das Build-Artefakt über GitHub Pages. Der Workflow ist auch manuell für `main` startbar und liest die öffentliche Supabase-Konfiguration aus GitHub-Repository-Variablen.
+- **Prüfung:** Workflow-YAML, Lint, TypeScript und der statische Webexport nach `npm ci` mit Node 24 waren lokal erfolgreich. Startseite, Admin-Seite und die drei Spielseiten wurden mit ihren Ressourcen unter `/shia-imposter` geprüft. Der Export mit Testwerten bestätigte die Übergabe der Supabase-Variablen an das Bundle.
+- **Offen:** Die Pages-Quelle im GitHub-Repository auf **GitHub Actions** stellen, die Supabase-Variablen für den Webbuild hinterlegen und den Workflow im ersten Push auf `main` ausführen.
+
+### 29.12.2026 – Admin-Dashboard ohne Anmeldung
+
+- Bearbeitet von Codex (OpenAI, GPT-6).
+- Fünf Tipps auf das Logo öffnen den Editor direkt. Speichern verwendet die lokale App- oder Browserablage, getrennt nach Imposter-Kategorie und Sprache der beiden anderen Spiele. Die drei Spiele laden gespeicherte Inhalte beim Öffnen. Die noch ausstehende Admin-Migration und die Anmeldung wurden aus dem Arbeitsverzeichnis entfernt.
+- Lint, TypeScript und die Expo-Exporte für Web, iOS und Android waren erfolgreich. Komponententests prüften den Logo-Einstieg, die Bearbeitung und das erneute Laden für alle drei Spiele, inaktive Inhalte, isolierte Sprachlisten und öffentliche Supabase-Lesezugriffe.
 
 ## Vorlage für weitere Einträge
 

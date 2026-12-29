@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 
 import type { Language } from '@/game/i18n';
 import { supabase } from '@/lib/supabase';
 
-import { catalogTimeoutMs, type GameStatus } from '../status';
+import { loadPublicItems, readLocalItems, type HangmanItem } from '../content';
+import type { GameStatus } from '../status';
 import { normalizeWord, type HangmanLevel } from './round';
 
 const bundledWords = {
@@ -28,48 +30,49 @@ const bundledWords = {
     ['دوازده امام', 'دعای کمیل', 'حدیث کسا', 'نهج البلاغه', 'زیارت عاشورا'],
   ],
 } satisfies Record<Language, string[][]>;
-type WordEntry = { word: string; difficulty: number };
+
+async function remoteWords(language: Language, signal: AbortSignal): Promise<HangmanItem[]> {
+  const client = supabase;
+  if (!client) return [];
+  return loadPublicItems(signal, async request => {
+    const { data, error } = await client.schema('public').from('hangman_words').select('id, word, difficulty')
+      .eq('language_code', language).eq('active', true).order('id').abortSignal(request);
+    return (error ? [] : data ?? []).flatMap(({ id, word, difficulty }) => {
+      const normalized = normalizeWord(word, language);
+      return normalized ? [{ game: 'hangman', id: `remote-${id}`, active: true, difficulty, word: normalized }] : [];
+    });
+  });
+}
+
+export async function loadHangmanItems(language: Language, signal: AbortSignal): Promise<HangmanItem[]> {
+  const stored = await readLocalItems('hangman', language);
+  if (stored) return stored;
+  const remote = await remoteWords(language, signal);
+  return bundledWords[language].flatMap((words, difficulty) => {
+    const matches = remote.filter(item => item.difficulty === difficulty);
+    return matches.length ? matches : words.map(word => ({
+      game: 'hangman' as const, id: `bundled-${difficulty}-${word}`, active: true, difficulty, word,
+    }));
+  });
+}
+
 export function useHangmanWords(status: GameStatus, level: HangmanLevel, language: Language) {
-  const [catalog, setCatalog] = useState<{ language: Language; words: WordEntry[] } | null>(null);
+  const [catalog, setCatalog] = useState<{ language: Language; local: boolean; words: HangmanItem[] } | null>(null);
 
-  useEffect(() => {
-    const client = supabase;
-    if (!client || status !== 'published') return;
-
+  useFocusEffect(useCallback(() => {
     const request = new AbortController();
-    const timer = setTimeout(() => {
-      request.abort();
-      setCatalog({ language, words: [] });
-    }, catalogTimeoutMs);
-
     const load = async () => {
-      try {
-        const { data, error } = await client.schema('public').from('hangman_words')
-          .select('word, difficulty').eq('language_code', language).eq('active', true).abortSignal(request.signal);
-        if (request.signal.aborted) return;
-        const playable = (error ? [] : data ?? []).flatMap(({ word, difficulty }) => {
-          const normalized = normalizeWord(word, language);
-          return normalized ? [{ word: normalized, difficulty }] : [];
-        });
-        setCatalog({ language, words: playable });
-      } catch {
-        if (!request.signal.aborted) setCatalog({ language, words: [] });
-      } finally {
-        clearTimeout(timer);
-      }
+      const local = await readLocalItems('hangman', language).catch(() => null);
+      const words = local ?? (status === 'published' ? await remoteWords(language, request.signal) : []);
+      if (!request.signal.aborted) setCatalog({ language, local: local !== null, words });
     };
-
     void load();
-    return () => {
-      clearTimeout(timer);
-      request.abort();
-    };
-  }, [language, status]);
+    return () => request.abort();
+  }, [language, status]));
 
-  const fallback = level === 3 ? bundledWords[language].flat() : bundledWords[language][level];
-  if (status !== 'published') return fallback;
-  if (!catalog || catalog.language !== language) return null;
-
-  const matches = [...new Set(catalog.words.filter(entry => level === 3 || entry.difficulty === level).map(entry => entry.word))];
-  return matches.length ? matches : fallback;
+  if (catalog?.language !== language) return null;
+  const matches = [...new Set(catalog.words.filter(entry => entry.active && (level === 3 || entry.difficulty === level))
+    .map(entry => normalizeWord(entry.word, language)).filter(word => word !== null))];
+  if (catalog.local || matches.length) return matches;
+  return level === 3 ? bundledWords[language].flat() : bundledWords[language][level];
 }

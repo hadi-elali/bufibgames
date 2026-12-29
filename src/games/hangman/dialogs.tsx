@@ -57,15 +57,16 @@ function HangmanFields({ values, onChange, inRound = false }: OptionsProps & { i
   );
 }
 
-export function HangmanSetup({ values, onChange, canStart, onStart }: OptionsProps & {
-  canStart: boolean; onStart: () => void;
+export function HangmanSetup({ values, onChange, canStart, empty, onStart }: OptionsProps & {
+  canStart: boolean; empty: boolean; onStart: () => void;
 }) {
   const { t } = useGameTranslation();
 
   return (
     <>
       <HangmanFields values={values} onChange={onChange} />
-      <Button variant="start" label={t(canStart ? 'start' : 'hangmanLoading')} icon="play"
+      {empty && <Text accessibilityLiveRegion="polite" style={gameStyles.paragraph}>{t('noGameWords')}</Text>}
+      <Button variant="start" label={t(canStart || empty ? 'start' : 'hangmanLoading')} icon="play"
         disabled={!canStart} silent={!values.sound} onPress={onStart} />
     </>
   );

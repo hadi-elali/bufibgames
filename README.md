@@ -18,6 +18,12 @@ npx expo export --platform web
 npx expo serve
 ```
 
+## Automatisch auf GitHub Pages veröffentlichen
+
+Im Repository unter **Settings → Pages → Build and deployment → Source** einmal **GitHub Actions** auswählen. Danach startet jeder Push auf `main` den Webexport und veröffentlicht ihn nach erfolgreichem Build auf [GitHub Pages](https://hadi-elali.github.io/shia-imposter/). Unter **Actions → Deploy website to GitHub Pages** steht der Status. Dort lässt sich der Workflow bei Bedarf auch über **Run workflow** für `main` starten.
+
+Für die Supabase-Anbindung unter **Settings → Secrets and variables → Actions → Variables** die Repository-Variablen `EXPO_PUBLIC_SUPABASE_URL` und `EXPO_PUBLIC_SUPABASE_KEY` mit der Projekt-URL und dem öffentlichen Publishable Key aus der lokalen `.env` anlegen. Expo übernimmt beide Werte beim nächsten Webexport.
+
 ## Hangmann - Shia Edition
 
 Im Expo-Entwicklungsmodus ist Hangmann über die Kachel in der Spieleübersicht oder unter `/games/hangman` erreichbar. Für einen Web-Test mit der eingebauten Wortliste den Server mit `EXPO_NO_DOTENV=1 npm run web` starten. Der Befehl überspringt das Laden der `.env`. Über das Zahnrad lassen sich vor und während des Spiels App-Sprache, Ton, Schwierigkeit und drei bis zehn erlaubte Fehler einstellen. Die App-Sprache bestimmt die Oberfläche, die Wörter und die Buchstabentasten. Ein Sprachwechsel während des Spiels startet eine neue Runde. Änderungen an Schwierigkeit und Fehlerlimit gelten ab der nächsten Runde.
@@ -42,3 +48,9 @@ EXPO_PUBLIC_SUPABASE_KEY=<publishable-key>
 Nach Änderungen an `.env` den Entwicklungsserver neu starten oder die Website neu exportieren. Die App liest beim Start die aktiven Kategorien aus `public.categories`, die aktiven Begriffe aus `public.terms` und ihre Übersetzungen aus `public.term_translations`. Fehlt eine Liste oder ist Supabase nicht erreichbar, verwendet das Spiel dafür die eingebauten Begriffe. Spielernamen, eigene Begriffe und der Spielstand bleiben lokal.
 
 Im bestehenden Supabase-Katalog steht der Imposter-Tipp in `public.term_translations.hint`. Pro Begriff und Sprache lässt sich dort ein eigener Tipp eintragen. Die Migration füllt die bisherigen Kategorienamen als Startwerte ein. Bei leerem Tipp oder ohne Supabase-Katalog zeigt das Spiel die Kategorie.
+
+## Admin-Dashboard
+
+Fünf schnelle Tipps auf das Logo in der Spieleübersicht öffnen direkt den Editor. Dort lassen sich Shia-Imposter-Begriffe mit Übersetzungen und Tipps, Hangmann-Wörter sowie Kreuzworträtsel mit Hinweisen und Lösungen pflegen.
+
+Die App speichert bearbeitete Imposter-Kategorien und Hangmann- oder Kreuzworträtsel-Sprachen lokal im aktuellen Browser oder auf dem Gerät. Beim nächsten Öffnen des Spiels verwendet sie die gespeicherte Liste für diese Auswahl. Für übrige Listen lädt sie die verfügbaren Supabase-Inhalte oder die eingebauten Startinhalte. Die Freigabeskripte für Hangmann und das Kreuzworträtsel gelten weiterhin.

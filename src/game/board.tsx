@@ -95,11 +95,13 @@ export type Dimensions = ReturnType<typeof dimensions>;
 type SetupProps = {
   config: Config;
   size: Dimensions;
+  canStart: boolean;
+  empty: boolean;
   changeCount: (field: 'players' | 'imposters', direction: number) => void;
   open: (dialog: 'names' | 'themes' | 'level' | 'minutes') => void;
 };
 
-export function Setup({ config, size, changeCount, open }: SetupProps) {
+export function Setup({ config, size, canStart, empty, changeCount, open }: SetupProps) {
   const { rtl, t } = useGameTranslation();
   const onlyCustom = config.themes.length === 1 && config.themes[0] === customIndex;
   const themeLabel = config.themes.length === 1 ? t(sets[config.themes[0]]?.shortKey ?? 'themeCustomShort') :
@@ -159,7 +161,8 @@ export function Setup({ config, size, changeCount, open }: SetupProps) {
         {choiceRow('level', t('difficulty'), 'level', t(onlyCustom ? 'noLevel' : levelLabels[config.level]), onlyCustom)}
         {choiceRow('minutes', t('timer'), 'timer', config.minutes ? t('minutesShort', { count: config.minutes }) : t('off'))}
       </Board>
-      <Button variant="start" label={t('start')} icon="play"
+      {empty && <Text accessibilityLiveRegion="polite" style={[styles.paragraph, styles.centered]}>{t('noGameWords')}</Text>}
+      <Button variant="start" label={t('start')} icon="play" disabled={!canStart}
         style={{ marginTop: size.gap, minHeight: size.startHeight }}
         textStyle={{ fontSize: size.compact ? 23 : 28 }} onPress={() => open('names')} />
       {size.showQuickNote && (

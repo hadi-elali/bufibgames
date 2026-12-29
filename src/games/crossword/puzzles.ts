@@ -5,7 +5,7 @@ import { buildPuzzle } from './round';
 type Entry = readonly [row: number, column: number, direction: 'across' | 'down', solution: string, clue: string];
 type Puzzle = { title: string; difficulty: number; entries: readonly Entry[] };
 
-const layouts: Record<Language, readonly Puzzle[]> = {
+export const layouts: Record<Language, readonly Puzzle[]> = {
   de: [
     { title: 'Wallfahrtsorte', difficulty: 0, entries: [
       [1, 1, 'across', 'NADSCHAF', 'In dieser irakischen Stadt liegt der Schrein von Imam Ali.'],

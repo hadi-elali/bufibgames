@@ -8,6 +8,7 @@ export default {
   hangman: 'Hangmann - Shia Edition',
   hangmanDescription: 'Guess words related to Shia Islam. Each wrong guess turns a tasbih bead gray.',
   hangmanLoading: 'Loading Hangmann…',
+  noGameWords: 'There are no active words for this selection.',
   hangmanMisses: '%{misses} of %{max} mistakes',
   hangmanWon: 'You won! You guessed the word.',
   hangmanLost: 'You lost! The word was “%{word}”.',

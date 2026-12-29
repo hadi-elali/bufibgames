@@ -8,6 +8,7 @@ export default {
   hangman: 'Hangmann - Shia Edition',
   hangmanDescription: 'واژه‌های مرتبط با تشیع را حدس بزنید. با هر اشتباه، یکی از دانه‌های تسبیح خاکستری می‌شود.',
   hangmanLoading: 'در حال بارگذاری Hangmann…',
+  noGameWords: 'برای این انتخاب هیچ واژهٔ فعالی وجود ندارد.',
   hangmanMisses: '%{misses} از %{max} خطا',
   hangmanWon: 'بردید! واژه را درست حدس زدید.',
   hangmanLost: 'باختید! واژه «%{word}» بود.',

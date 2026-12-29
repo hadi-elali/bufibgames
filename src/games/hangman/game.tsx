@@ -44,12 +44,13 @@ export function HangmanGame({ words, missLimit, keyboardEnabled = true }: {
 }) {
   const { t, language, direction, rtl, webLocale } = useGameTranslation();
   const click = useClickSound();
-  const [round, setRound] = useState(() => startRound(words, language, missLimit));
-  const { letters, misses, outcome } = roundProgress(round);
-  const playing = outcome === 'playing';
+  const [round, setRound] = useState(() => words.length ? startRound(words, language, missLimit) : null);
+  const progress = round && roundProgress(round);
+  const playing = progress?.outcome === 'playing';
+  const guesses = round?.guesses;
 
   useFocusEffect(useCallback(() => {
-    if (Platform.OS !== 'web' || !playing || !keyboardEnabled) return;
+    if (Platform.OS !== 'web' || !playing || !keyboardEnabled || !guesses) return;
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented || event.isComposing || event.repeat || event.metaKey) return;
@@ -60,14 +61,22 @@ export function HangmanGame({ words, missLimit, keyboardEnabled = true }: {
       if (!letter || (event.altKey && /^[A-Z]$/.test(letter))) return;
 
       event.preventDefault();
-      if (round.guesses.includes(letter)) return;
+      if (guesses?.includes(letter)) return;
       click();
-      setRound(current => guessLetter(current, letter));
+      setRound(current => current && guessLetter(current, letter));
     }
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [click, keyboardEnabled, language, playing, round.guesses]));
+  }, [click, guesses, keyboardEnabled, language, playing]));
+
+  if (!round || !progress) {
+    return words.length
+      ? <Button label={t('start')} icon="play" onPress={() => setRound(startRound(words, language, missLimit))} />
+      : <Text accessibilityLiveRegion="polite" style={gameStyles.paragraph}>{t('noGameWords')}</Text>;
+  }
+
+  const { letters, misses, outcome } = progress;
 
   const tokens = round.word.split(/[ \u200C]/u).map(part => [...part].map(character => {
     const letter = letterKey(character, language);
@@ -107,11 +116,12 @@ export function HangmanGame({ words, missLimit, keyboardEnabled = true }: {
             <Button key={letter} label={letter} variant="tool" disabled={used || !playing}
               style={[styles.key, used && (correct ? styles.correct : styles.incorrect)]}
               textStyle={used && !correct ? styles.incorrectText : undefined}
-              onPress={() => setRound(current => guessLetter(current, letter))} />
+              onPress={() => setRound(current => current && guessLetter(current, letter))} />
           );
         })}
       </View>
-      <Button label={t('newGame')} icon="replay"
+      {!words.length && <Text accessibilityLiveRegion="polite" style={gameStyles.paragraph}>{t('noGameWords')}</Text>}
+      <Button label={t('newGame')} icon="replay" disabled={!words.length}
         onPress={() => setRound(startRound(words, language, missLimit, round.word))} />
     </>
   );

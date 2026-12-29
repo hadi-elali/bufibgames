@@ -8,6 +8,7 @@ export default {
   hangman: 'Hangmann - Shia Edition',
   hangmanDescription: 'Errate Begriffe zum schiitischen Islam. Bei jedem Fehler wird eine Tasbih-Perle grau.',
   hangmanLoading: 'Hangmann wird geladen …',
+  noGameWords: 'Für diese Auswahl gibt es keine aktiven Begriffe.',
   hangmanMisses: '%{misses} von %{max} Fehlern',
   hangmanWon: 'Gewonnen! Du hast das Wort erraten.',
   hangmanLost: 'Verloren! Das Lösungswort war „%{word}“.',

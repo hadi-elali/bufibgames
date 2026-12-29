@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette } from '@/constants/palette';
 import { Brand, dimensions, GameBackground, Setup } from '@/game/board';
 import { GameDialog, type DialogName } from '@/game/dialogs';
-import { beginClues, beginVote, finish, maxSpies, resolveVote, secondsLeft, start, toggleClock, vote, type Config, type Game } from '@/game/game';
+import { beginClues, beginVote, finish, maxSpies, pool, resolveVote, secondsLeft, start, toggleClock, vote, type Config, type Game } from '@/game/game';
 import { Icon } from '@/game/icons';
 import { useGameTranslation, type Language } from '@/game/i18n';
 import { Round } from '@/game/round';
@@ -51,18 +51,20 @@ export default function GameScreen() {
   const sound = config?.sound ?? true;
   const size = dimensions(width, height, !!game);
   const wordLists = catalog?.lists ?? bundledWordLists;
+  const canStart = !!catalog && !!config && pool(config, wordLists).length > 0;
 
   useFocusEffect(useCallback(() => () => setCard(covered), []));
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     const request = new AbortController();
-    void loadWordCatalog(request.signal).then(result => {
-      if (result && !request.signal.aborted) setCatalog(result);
-    }).catch(() => {
-      // The bundled word lists are already ready to play.
+    function updateCatalog(result: WordCatalog) {
+      if (!request.signal.aborted) setCatalog(result);
+    }
+    void loadWordCatalog(request.signal, updateCatalog).then(updateCatalog).catch(() => {
+      updateCatalog({ lists: bundledWordLists, translations: new Map() });
     });
     return () => request.abort();
-  }, []);
+  }, []));
 
   useEffect(() => {
     function conceal() {
@@ -147,6 +149,11 @@ export default function GameScreen() {
 
   function deal(names: string[]) {
     if (!session) return;
+    if (!canStart) {
+      setDialog(null);
+      if (catalog) AccessibilityInfo.announceForAccessibility?.(t('noGameWords'));
+      return;
+    }
     const used = session.used.slice();
     const displayNames = Array.from({ length: session.config.players }, (_, id) =>
       names[id]?.trim() || t('playerName', { number: id + 1 }));
@@ -251,10 +258,11 @@ export default function GameScreen() {
                     onTie={() => changeRound(resolveVote(game, config, null))}
                     onNextClues={() => changeRound(beginClues(game, config))}
                     onGuess={correct => changeRound(finish(game, correct ? 'spies' : 'group'))}
-                    onAgain={() => deal(session.names)}
+                    onAgain={canStart ? () => deal(session.names) : undefined}
                     onQuit={() => endRound(false)}
                   />
-                ) : <Setup config={config} size={size} changeCount={changeCount} open={open} />}
+                ) : <Setup config={config} size={size} changeCount={changeCount} open={open}
+                  canStart={canStart} empty={!!catalog && !canStart} />}
               </View>
             </ScrollView>
             {footer && (

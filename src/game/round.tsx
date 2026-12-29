@@ -28,7 +28,7 @@ type RoundProps = {
   onTie: () => void;
   onNextClues: () => void;
   onGuess: (correct: boolean) => void;
-  onAgain: () => void;
+  onAgain?: () => void;
   onQuit: () => void;
 };
 
@@ -259,7 +259,8 @@ export function Round(props: RoundProps) {
             <Text style={[local.summaryValue, local.teamText]}>{game.spies.map(id => game.names[id]).join(', ')}</Text>
           </View>
         </View>
-        <Button style={action} label={t('playAgain')} icon="replay" onPress={props.onAgain} />
+        {props.onAgain ? <Button style={action} label={t('playAgain')} icon="replay" onPress={props.onAgain} />
+          : <Body>{t('noGameWords')}</Body>}
         <Button style={local.followUp} variant="link" label={t('home')} onPress={props.onQuit} />
       </>
     );
