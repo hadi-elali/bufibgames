@@ -9,7 +9,7 @@ type GameEntry = {
 } & ({
   route: Href;
   description: TranslationKey;
-  groupSize: TranslationKey;
+  groupSize?: TranslationKey;
 } | { route?: never }) & ({ artwork: ImageProps['source'] } | { symbol: string });
 
 export const games: readonly GameEntry[] = [
@@ -19,16 +19,15 @@ export const games: readonly GameEntry[] = [
     title: 'brand',
     description: 'imposterDescription',
     groupSize: 'imposterGroupSize',
-    artwork: require('@/assets/game/logo.webp'),
+    artwork: require('@/assets/images/shia-imposter-title-image.png'),
   },
   {
     id: 'hangman',
     route: '/games/hangman',
     title: 'hangman',
     description: 'hangmanDescription',
-    groupSize: 'hangmanGroupSize',
-    symbol: 'A _ _',
+    artwork: require('@/assets/game/tasbih-logo.png'),
   },
   { id: 'quizduell', title: 'quizDuel', symbol: '?' },
-  { id: 'crossword', title: 'crossword', symbol: '▦' },
+  { id: 'crossword', route: '/games/crossword', title: 'crossword', description: 'crosswordDescription', symbol: '▦' },
 ];

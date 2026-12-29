@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
+import { isHangmanLevel, isHangmanMissLimit, type HangmanLevel } from '@/games/hangman/round';
+
 import { chooseClueStarter, customIndex, defaultConfig, maxSpies, minuteOptions, pool, type Config, type Game } from './game';
 import { defaultLanguage, isLanguage, type Language } from './i18n';
 
@@ -10,6 +12,8 @@ export type Session = {
   names: string[];
   used: string[];
   language: Language;
+  tasbihLevel?: HangmanLevel;
+  tasbihMissLimit?: number;
 };
 
 export const freshSession = (): Session => ({ config: defaultConfig(), game: null, names: [], used: [], language: defaultLanguage });
@@ -69,6 +73,10 @@ export async function loadSession(): Promise<Session> {
       fallback.config.sound = window.localStorage.getItem(webStorageKey + '-sound') !== 'off';
       const language = window.localStorage.getItem(webStorageKey + '-language');
       if (isLanguage(language)) fallback.language = language;
+      const level = Number(window.localStorage.getItem(webStorageKey + '-tasbih-level') ?? NaN);
+      if (isHangmanLevel(level)) fallback.tasbihLevel = level;
+      const missLimit = Number(window.localStorage.getItem(webStorageKey + '-tasbih-miss-limit') ?? NaN);
+      if (isHangmanMissLimit(missLimit)) fallback.tasbihMissLimit = missLimit;
     }
     const raw = Platform.OS === 'web' ? window.sessionStorage.getItem(webStorageKey) : await AsyncStorage.getItem(storageKey);
     const saved: unknown = raw && JSON.parse(raw);
@@ -81,6 +89,8 @@ export async function loadSession(): Promise<Session> {
         names: saved.names,
         used: saved.used,
         language: Platform.OS !== 'web' && isLanguage(saved.language) ? saved.language : fallback.language,
+        tasbihLevel: fallback.tasbihLevel ?? (isHangmanLevel(saved.tasbihLevel) ? saved.tasbihLevel : undefined),
+        tasbihMissLimit: fallback.tasbihMissLimit ?? (isHangmanMissLimit(saved.tasbihMissLimit) ? saved.tasbihMissLimit : undefined),
       };
     }
   } catch {
@@ -109,6 +119,8 @@ export async function saveSession(session: Session) {
       window.sessionStorage.setItem(webStorageKey, serialized);
       window.localStorage.setItem(webStorageKey + '-sound', session.config.sound ? 'on' : 'off');
       window.localStorage.setItem(webStorageKey + '-language', session.language);
+      if (session.tasbihLevel !== undefined) window.localStorage.setItem(webStorageKey + '-tasbih-level', String(session.tasbihLevel));
+      if (session.tasbihMissLimit !== undefined) window.localStorage.setItem(webStorageKey + '-tasbih-miss-limit', String(session.tasbihMissLimit));
     } else await AsyncStorage.setItem(storageKey, serialized);
   } catch {
     // Keep playing if writes are disabled or the device is out of space.

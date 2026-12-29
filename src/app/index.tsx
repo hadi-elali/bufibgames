@@ -11,7 +11,7 @@ import { Icon } from '@/game/icons';
 import { isLanguage, languages, useGameTranslation, type Language } from '@/game/i18n';
 import { useGameSession } from '@/game/session';
 import { games } from '@/games/catalog';
-import { canPlayHangman, useHangmanStatus } from '@/games/hangman/catalog';
+import { canPlayGame, useGameStatus } from '@/games/status';
 
 const gridGap = 18;
 
@@ -25,7 +25,7 @@ function GameCard({ game, width, available }: { game: (typeof games)[number]; wi
   const title = t(game.title);
   const playable = available && !!game.route;
   const description = game.route ? t(game.description) : undefined;
-  const groupSize = game.route ? t(game.groupSize) : undefined;
+  const groupSize = game.route && game.groupSize ? t(game.groupSize) : undefined;
   const action = t('playGame');
   const cardWidth = width ? { width } : styles.initialCardWidth;
   const cardHeight = width ? { minHeight: width } : styles.initialSquare;
@@ -48,10 +48,12 @@ function GameCard({ game, width, available }: { game: (typeof games)[number]; wi
         </Text>
         {playable && (
           <View style={styles.cardFooter}>
-            <View style={styles.group}>
-              <Icon name="users" size={16} color={palette.primary} />
-              <Text style={styles.groupText}>{groupSize}</Text>
-            </View>
+            {groupSize && (
+              <View style={styles.group}>
+                <Icon name="users" size={16} color={palette.primary} />
+                <Text style={styles.groupText}>{groupSize}</Text>
+              </View>
+            )}
             <View style={styles.play}>
               <Icon name="play" size={14} color={palette.white} />
               <Text style={styles.action}>{action}</Text>
@@ -70,7 +72,7 @@ function GameCard({ game, width, available }: { game: (typeof games)[number]; wi
     <Link href={game.route} asChild>
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={`${title}. ${description} ${groupSize}. ${action}`}
+        accessibilityLabel={`${title}. ${description}${groupSize ? ` ${groupSize}.` : ''} ${action}`}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         style={cardWidth}>
@@ -115,7 +117,10 @@ export default function GamesScreen() {
   const insets = useSafeAreaInsets();
   const { direction, rtl, t, webLocale } = useGameTranslation();
   const { session, setSession } = useGameSession();
-  const hangmanStatus = useHangmanStatus();
+  const statuses = {
+    hangman: useGameStatus('hangman'),
+    crossword: useGameStatus('crossword'),
+  };
   const columns = gridWidth >= 864 ? 3 : gridWidth >= 580 ? 2 : 1;
   const cardWidth = Math.floor((gridWidth - (columns - 1) * gridGap) / columns);
 
@@ -144,10 +149,11 @@ export default function GamesScreen() {
         <View style={styles.content}>
           <Text accessibilityRole="header" aria-level={1} style={[styles.heading, rtl && styles.rtlText]}>{t('games')}</Text>
           <View style={styles.games} onLayout={event => setGridWidth(event.nativeEvent.layout.width)}>
-            {games.map(game => game.id === 'hangman' && hangmanStatus === 'hidden' ? null : (
-              <GameCard key={game.id} game={game} width={cardWidth}
-                available={game.id !== 'hangman' || canPlayHangman(hangmanStatus)} />
-            ))}
+            {games.map(game => {
+              const status = game.id === 'hangman' || game.id === 'crossword' ? statuses[game.id] : undefined;
+              if (status === 'hidden') return null;
+              return <GameCard key={game.id} game={game} width={cardWidth} available={!status || canPlayGame(status)} />;
+            })}
           </View>
         </View>
       </ScrollView>

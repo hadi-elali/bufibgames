@@ -1,4 +1,3 @@
-import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useFonts } from 'expo-font';
 import { Link, useFocusEffect } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
@@ -15,13 +14,12 @@ import { Icon } from '@/game/icons';
 import { useGameTranslation, type Language } from '@/game/i18n';
 import { Round } from '@/game/round';
 import { useGameSession } from '@/game/session';
+import { useGameSound } from '@/game/sound';
 import { Button, ClickSound, gameFonts, styles } from '@/game/ui';
 import { catalogTerm, loadWordCatalog, type WordCatalog } from '@/game/word-catalog';
 import { bundledWordLists } from '@/game/words';
 
 const covered = { exposed: false, picked: null as number | null };
-const tapSource = require('@/assets/game/tap.wav');
-const accentSource = require('@/assets/game/accent.wav');
 
 export function generateMetadata(): Metadata {
   return {
@@ -43,16 +41,7 @@ export default function GameScreen() {
   const resumeOnClose = useRef(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
 
-  const sounds = useRef<Partial<Record<'tap' | 'accent', AudioPlayer>>>({});
-  const playSound = useCallback((strong = false) => {
-    const key = strong ? 'accent' : 'tap';
-    try {
-      const player = sounds.current[key] ??= createAudioPlayer(strong ? accentSource : tapSource);
-      void player.seekTo(0).then(() => player.play()).catch(() => undefined);
-    } catch {
-      // Playback is optional when the device or browser does not support audio.
-    }
-  }, []);
+  const playSound = useGameSound();
 
   const game = session?.game;
   const isRoundOver = game?.stage === 'end';
@@ -62,13 +51,6 @@ export default function GameScreen() {
   const sound = config?.sound ?? true;
   const size = dimensions(width, height, !!game);
   const wordLists = catalog?.lists ?? bundledWordLists;
-
-  useEffect(() => () => {
-    const { tap, accent } = sounds.current;
-    sounds.current = {};
-    tap?.remove();
-    accent?.remove();
-  }, []);
 
   useFocusEffect(useCallback(() => () => setCard(covered), []));
 

@@ -177,10 +177,10 @@ insert into public.game_translations (game_id, language_code, title, description
     'قدّموا تلميحات عن كلمة سرّية واكتشفوا من لا يعرفها.'),
   ('shia-imposter', 'fa', 'نفوذی – نسخهٔ شیعی',
     'دربارهٔ یک واژهٔ مخفی سرنخ بدهید و پیدا کنید چه کسی آن را نمی‌داند.'),
-  ('hangman', 'de', 'Hangman', null),
-  ('hangman', 'en', 'Hangman', null),
-  ('hangman', 'ar', 'لعبة المشنقة', null),
-  ('hangman', 'fa', 'بازی دار', null),
+  ('hangman', 'de', 'Hangmann - Shia Edition', null),
+  ('hangman', 'en', 'Hangmann - Shia Edition', null),
+  ('hangman', 'ar', 'Hangmann - Shia Edition', null),
+  ('hangman', 'fa', 'Hangmann - Shia Edition', null),
   ('quizduell', 'de', 'Quizduell', null),
   ('quizduell', 'en', 'Quiz Duel', null),
   ('quizduell', 'ar', 'تحدي الأسئلة', null),
@@ -189,7 +189,10 @@ insert into public.game_translations (game_id, language_code, title, description
   ('crossword', 'en', 'Crossword', null),
   ('crossword', 'ar', 'الكلمات المتقاطعة', null),
   ('crossword', 'fa', 'جدول کلمات متقاطع', null)
-on conflict (game_id, language_code) do nothing;
+on conflict (game_id, language_code) do update
+set title = excluded.title
+where game_translations.game_id = 'hangman'
+  and game_translations.title is distinct from excluded.title;
 
 insert into public.game_catalog_versions (game_id, revision, installation_id)
 select 'shia-imposter', revision, installation_id
@@ -201,7 +204,7 @@ insert into public.game_catalog_versions (game_id)
 select id from public.games
 on conflict (game_id) do nothing;
 
--- Hangman.
+-- Hangmann - Shia Edition.
 create table if not exists public.hangman_words (
   id bigint generated always as identity primary key,
   language_code text not null references public.languages(code),

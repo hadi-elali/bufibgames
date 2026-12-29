@@ -10,7 +10,7 @@ import { Icon, Picture, type PictureName } from './icons';
 import { bold, Board, Button, ink, link, muted, styles } from './ui';
 import { sets } from './words';
 
-const logo = require('../../assets/game/logo.webp');
+const logo = require('../../assets/images/shia-imposter-title-image.png');
 const skyline = require('../../assets/game/skyline.webp');
 const nightSky = '#0A195F';
 
@@ -34,7 +34,7 @@ export function Brand({ width, marginBottom }: { width: number; marginBottom: nu
   const { t } = useGameTranslation();
   return (
     <Image source={logo} contentFit="contain" accessibilityRole="image"
-      accessibilityLabel={t('brand')} style={{ width, height: width / 3, marginBottom }} />
+      accessibilityLabel={t('brand')} style={{ width, height: width / 3, marginBottom}} />
   );
 }
 

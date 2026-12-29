@@ -14,6 +14,7 @@ const strokes = {
   play: '<path fill="currentColor" d="M5.2 4.1c0-1.6 1.2-2.1 2.5-1.4l13 7.9c1.3.8 1.3 2 0 2.8l-13 7.9c-1.3.7-2.5.2-2.5-1.4z"/>',
   pause: '<rect x="5" y="4" width="4" height="16" rx="1" fill="currentColor"/><rect x="15" y="4" width="4" height="16" rx="1" fill="currentColor"/>',
   close: '<path d="m5.5 5.5 13 13m0-13-13 13" stroke-width="2.7"/>',
+  backspace: '<path d="M8 5h13v14H8L2 12l6-7Zm4 4 6 6m0-6-6 6"/>',
   menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
   users: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2m1-15a3 3 0 0 1 0 6m5 9v-2a5 5 0 0 0-3.5-4.8"/>',
   phone: '<rect x="6" y="1.7" width="12" height="20.6" rx="2.7"/><path d="M10 4h4m-3 15.4h2"/>',
