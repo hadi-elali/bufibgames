@@ -4,8 +4,9 @@ import { Platform, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, 
 import { palette } from '@/constants/palette';
 
 import { allThemes, cleanWords, customIndex, minuteOptions, normalizeEntry, pool, type Config } from './game';
-import { isLanguage, languages, levelLabels, useGameTranslation, type Language } from './i18n';
+import { levelLabels, useGameTranslation, type Language } from './i18n';
 import { Icon, Picture, type PictureName } from './icons';
+import { LanguageOptions } from './language-options';
 import { Sheet } from './sheet';
 import { bold, Button, ink, muted, regular, styles, useClickSound } from './ui';
 import { sets, type WordLists } from './words';
@@ -67,14 +68,8 @@ function SettingsDialog({ config, onClose, onSave }: Pick<DialogProps, 'config' 
   return (
     <Sheet title={t('settings')} onClose={onClose}
       footer={<Button label={t('apply')} icon="check" onPress={() => onSave(values, selectedLanguage)} />}>
-      <Text accessibilityRole="header" style={local.sectionTitle}>{t('language')}</Text>
-      <View style={local.languageOptions}>
-        {Object.keys(languages).filter(isLanguage).map(code => (
-          <View key={code} style={local.languageOption}>
-            <Button variant="secondary" label={languages[code]} selected={selectedLanguage === code}
-              onPress={() => setSelectedLanguage(code)} />
-          </View>
-        ))}
+      <View style={local.languageSection}>
+        <LanguageOptions selected={selectedLanguage} onSelect={setSelectedLanguage} />
       </View>
       {options.map(({ field, copy }) => {
         function toggle() {
@@ -282,8 +277,7 @@ const local = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 18, paddingVertical: 15,
     borderTopWidth: 1.5, borderColor: palette.border,
   },
-  languageOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 5, marginBottom: 15 },
-  languageOption: { flexBasis: '46%', flexGrow: 1 },
+  languageSection: { marginBottom: 15 },
   toggle: { width: 50, height: 29, borderRadius: 24, justifyContent: 'center', paddingHorizontal: 4, backgroundColor: palette.border },
   activeToggle: { backgroundColor: palette.primary, alignItems: 'flex-end' },
   knob: { width: 21, height: 21, borderRadius: 11, backgroundColor: palette.white, boxShadow: '0px 1px 3px #153B3644' },

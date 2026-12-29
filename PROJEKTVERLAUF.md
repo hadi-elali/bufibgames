@@ -6,14 +6,14 @@ Diese Datei ist das gemeinsame, fortlaufende Arbeitsprotokoll für alle LLMs an 
 
 - **Projekt:** „Imposter – Shia Edition“, ein Spiel für 3 bis 16 Personen auf einem gemeinsamen Gerät. Das Repository liegt im Ordner `shia-imposter`; daneben liegt eine eigenständige HTML-Datei.
 - Die App verwendet Expo SDK 58, React Native, TypeScript und Expo Router. Die Spielrouten liegen unter `src/app/games/`, die Spiellogik in `src/game/` und `src/games/`.
-- Shia Imposter enthält Rollenverteilung, Hinweisrunden, Abstimmung und Timer. Hangmann - Shia Edition folgt der zentralen App-Sprache für Oberfläche, Wörter und Buchstabentasten. Auf der Startansicht werden Ton, Schwierigkeitsstufe und drei bis zehn erlaubte Fehler gewählt und beim Spielstart lokal gespeichert. Das Fehlerlimit liegt standardmäßig bei sechs Perlen. Die Regeln sind vor und während der Runde abrufbar.
+- Shia Imposter enthält Rollenverteilung, Hinweisrunden, Abstimmung und Timer. Hangmann - Shia Edition bietet vor und während der Runde ein Zahnrad für App-Sprache, Ton, Schwierigkeitsstufe und drei bis zehn erlaubte Fehler. Oberfläche, Wörter und Buchstabentasten folgen der App-Sprache. Ein Sprachwechsel während des Spiels startet eine neue Runde. Die Regeln sind vor und während der Runde abrufbar. Auf der Startansicht lassen sich Ton, Schwierigkeitsstufe und Fehlerlimit auch direkt einstellen. Das Fehlerlimit liegt standardmäßig bei sechs Perlen.
 - Shia Imposter, Hangmann und Kreuzworträtsel haben Spielrouten. Quizduell ist ein Platzhalter. Kachel und direkter Aufruf von Hangmann und Kreuzworträtsel richten sich nach `public.games`. Der Expo-Entwicklungsmodus ermöglicht eine lokale Vorschau bei `coming_soon`.
 - Die Shia-Imposter-Kachel und das Titelbild im Spiel verwenden `assets/images/shia-imposter-title-image.png`.
-- Hangmann verwendet `assets/game/tasbih-logo.png` auf der Kachel und im Spiel sowie `assets/game/tasbih-background.jpg` als Spielhintergrund.
+- Hangmann zeigt `assets/images/hangman-logo.png` auf der Kachel und vor dem Rundenstart. `assets/game/tasbih-background.jpg` dient als Spielhintergrund.
 - Shia Imposter und Hangmann können Supabase-Wortlisten laden und greifen bei fehlenden Listen auf eingebaute Wörter zurück. Hangmann liest bei `published` aktive Einträge auf Deutsch, Englisch, Arabisch oder Farsi. Schwierigkeitsstufe und Fehlerlimit gelten ab der nächsten Runde. Konfiguration erfolgt über lokale Umgebungsvariablen.
 - Der Mehrspiele-Katalog definiert Hangmann unter der Spiel-ID `hangman` mit `coming_soon`. `supabase/hangman_seed_shia.sql` enthält 30 Begriffe zum schiitischen Islam in vier Sprachen. `supabase/hangman_seed_de.sql` enthält die allgemeine deutsche Startwortliste. `supabase/hangman_publish.sql` enthält die separate Freigabe. Der Bereitstellungsstand der verbundenen Datenbank ist offen.
-- Kreuzworträtsel enthält je zwei Rätsel auf Deutsch, Englisch, Arabisch und Farsi. Bei `published` verwendet es gültige, aktive Rätsel aus dem bestehenden Supabase-Katalog, sofern welche in der App-Sprache vorhanden sind. `supabase/crossword_publish.sql` enthält die separate Freigabe.
-- Am 29.12.2026 war `30f93cb` („hangmann“) der sichtbare Commit auf `main`. Weitere Hangman-Änderungen und die Umbenennung des Titelbilds lagen im Arbeitsverzeichnis.
+- Kreuzworträtsel enthält je sechs Rätsel auf Deutsch, Englisch, Arabisch und Farsi. Die Kachel und der Einstieg nutzen `assets/images/crossword-logo.png`. Die Spieleübersicht rahmt das Logo wie bei Shia Imposter ein. App-Sprache, Ton und Schwierigkeitsfilter sind vor und während des Spiels einstellbar. Bei `published` verwendet die App gültige, aktive Rätsel aus dem Supabase-Katalog, sofern welche in der App-Sprache vorhanden sind. `supabase/crossword_seed.sql` enthält die 24 eingebauten Rätsel für den Import. `supabase/crossword_publish.sql` enthält die separate Freigabe.
+- Am 29.12.2026 war `37b670b` („kreuzworträsel“) der sichtbare Commit. Weitere Einstellungsänderungen und der erweiterte Rätselkatalog lagen im Arbeitsverzeichnis.
 
 ## Nachvollziehbare bisherige Entwicklung
 
@@ -105,6 +105,40 @@ Diese Datei ist das gemeinsame, fortlaufende Arbeitsprotokoll für alle LLMs an 
 - **Ergebnis:** Die Kachel führt zu `/games/crossword`. Acht eingebaute Rätsel zum schiitischen Islam unterstützen Touch-Eingabe, Browser-Tastatur, Hinweiswahl und Lösungsprüfung. Das Raster folgt der App-Sprache und verläuft auf Arabisch und Farsi von rechts nach links. App-Sprache, Ton, Spielregeln und Freigabe folgen den vorhandenen Spielabläufen. Eigene Rätsel können über die bestehenden Supabase-Tabellen geladen werden.
 - **Prüfung:** Lint, TypeScript und die Expo-Exporte für Web, iOS und Android waren erfolgreich. Logik- und Komponententests prüften alle acht Lösungen, die vier Sprachen, das Wechseln von Hinweisen, Fehleingaben, Löschen, die Erfolgsanzeige, Supabase-Ersatzdaten und den Freigabestatus. Die Route antwortete im lokalen Expo-Server mit HTTP 200. Die Freigabe und die Sichtbarkeit von veröffentlichten und ausgeblendeten Einträgen wurden in PGlite geprüft.
 - **Offen:** Die Freigabe in der verbundenen Supabase-Datenbank steht aus. Die Ausführung des interaktiven Chrome-Tests wurde im Freigabedialog abgelehnt.
+
+### 29.12.2026 – Einstellungen für Hangmann wie in Shia Imposter
+
+- **Bearbeitung:** Codex (OpenAI, GPT-6).
+- **Ergebnis:** Das Zahnrad öffnet den Einstellungsdialog schon auf der Startansicht. Beide Spiele verwenden dieselbe Auswahl für Deutsch, Englisch, Arabisch und Farsi. „Übernehmen“ speichert die App-Sprache, den Ton, die Schwierigkeit und das Fehlerlimit. Ein Sprachwechsel im Spiel startet eine neue Runde mit passendem Wort und Alphabet. Änderungen an Schwierigkeit und Fehlerlimit greifen ab der nächsten Runde.
+- **Prüfung:** Lint, TypeScript und die Expo-Exporte für Web, iOS und Android waren erfolgreich. Komponententests prüften den Dialog vor und während des Spiels, das Verwerfen und Speichern, den Wiederaufruf, alle vier Sprachen, das Anwenden der Rundeneinstellungen und die Sprachauswahl in Shia Imposter.
+
+### 29.12.2026 – Titelbild, neue Rätsel und Einstellungen für Kreuzworträtsel
+
+- **Bearbeitung:** Codex (OpenAI, GPT-6).
+- **Ergebnis:** Das generierte Titelbild erscheint in der Spieleübersicht und auf der Spielstartseite. Vier neue Themen je Sprache bringen 16 weitere Rätsel mit 128 neuen Hinweisen. Der SQL-Import umfasst alle 24 Rätsel mit 188 Hinweisen. Die Sprache wird im gemeinsamen Auswahlfeld der Spiele gewählt. Ton und Schwierigkeitsfilter werden lokal gespeichert. Ein Sprachwechsel führt zurück zur Rätselauswahl.
+- **Prüfung:** Lint, TypeScript und die Expo-Exporte für Web, Android und iOS waren erfolgreich. Komponententests lösten alle 24 Gitter, verglichen App-Daten und SQL-Import und prüften die vier Sprachen, das Speichern und Verwerfen von Einstellungen sowie die Tastatursperre im Dialog. In PGlite waren der wiederholte Import, der Erhalt bestehender Einträge und die öffentliche Sichtbarkeit nach Freigabe erfolgreich.
+- **Offen:** Der Import in die verbundene Supabase-Datenbank erfordert einen Schreibzugang. Lokal war ein öffentlicher App-Schlüssel vorhanden.
+
+### 29.12.2026 – Kreuzworträtsel-Logo an Shia Imposter angelehnt
+
+- **Bearbeitung:** Codex (OpenAI, GPT-6).
+- **Ergebnis:** ImageGen hat anhand des vorhandenen Shia-Imposter-Logos einen transparenten Schriftzug „Crossword – Shia Edition“ mit kleinem Rätselgitter erzeugt. Die Kachel verwendet denselben gestapelten Kartenrahmen wie Shia Imposter. Auch die Spielstartseite zeigt das neue Logo.
+- **Prüfung:** PNG mit Alphakanal geprüft. Komponententests bestätigen den gemeinsamen Kartenrahmen, die proportionale Darstellung und den Einsatz auf der Spielstartseite in allen vier Sprachen. Lint, TypeScript und die Expo-Exporte für Web, Android und iOS waren erfolgreich.
+
+### 29.12.2026 – Hangmann-Logo passend zu Crossword und Imposter
+
+- **Bearbeitung:** Codex (OpenAI, GPT-6).
+- **Ergebnis:** Das integrierte ImageGen-Werkzeug hat den Schriftzug „Hangmann – Shia Edition“ mit einer kleinen Tasbih-Gebetskette erstellt. Die Spieleübersicht und die Startansicht nutzen dasselbe transparente PNG im Format 1500 × 500 Pixel. Beim Rundenstart blendet die Spielansicht das Logo aus, damit der Buchstabentastatur mehr Platz bleibt.
+- **Prüfung:** PNG mit Alphakanal geprüft. Komponententests bestätigen den gemeinsamen Kartenrahmen, das Logo auf der Startansicht und den Übergang in die Runde für alle vier App-Sprachen. Lint, TypeScript und die Expo-Exporte für Web, Android und iOS waren erfolgreich.
+
+<details>
+<summary>ImageGen-Prompt mit Crossword und Imposter als Bildreferenzen</summary>
+
+```text
+Create one new original transparent game logo for the third title in this exact game series. Use the two supplied project images as sibling style and layout references (image 1 CROSSWORD; image 2 IMPOSTER). Text: the single headline must read exactly HANGMANN, spelled H-A-N-G-M-A-N-N, eight letters, with both final N letters visibly distinct. The only other text is exactly SHIA EDITION on the gold ribbon. Match the references' proportions, typesetting and stacked composition very closely: chunky playful rounded arcade lettering across a shallow arch, white-to-icy-blue letter faces, thick nearly black navy outlines, dimensional deep violet extrusion, and a golden-yellow curled ribbon with orange tails beneath the middle of the title. One small group of four-point golden sparkles at each far end. Subtly adapt the ribbon's existing dark diamond accents by using a single small golden tasbih prayer-bead loop with a short tassel as a compact emblem on the ribbon's right folded tail, clear of the subtitle and the main letters. The emblem should be secondary, and the ribbon should stay proportional to the reference. Strong legibility at mobile game-card scale. Target a wide 3:1 artboard with snug transparent margins all around, everything within frame. Genuine empty alpha surrounding the logo, no rectangular background, no drop shadow on the canvas, no scene, no extra words or letters. Keep all eight headline letters plain and equally readable.
+```
+
+</details>
 
 ## Vorlage für weitere Einträge
 

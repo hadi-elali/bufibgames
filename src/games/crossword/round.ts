@@ -16,6 +16,14 @@ export type CrosswordPuzzle = {
   grid: (Cell | undefined)[][];
 };
 
+export const allCrosswordLevels = 3;
+export const crosswordLevels = [allCrosswordLevels, 0, 1, 2] as const;
+export type CrosswordLevel = (typeof crosswordLevels)[number];
+
+export function isCrosswordLevel(value: unknown): value is CrosswordLevel {
+  return crosswordLevels.some(level => level === value);
+}
+
 const maxGridSize = 15;
 const cellId = (row: number, column: number) => `${row},${column}`;
 const steps: Record<Direction, readonly [number, number]> = { across: [0, 1], down: [1, 0] };

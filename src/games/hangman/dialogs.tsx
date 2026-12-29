@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { levelLabels, useGameTranslation } from '@/game/i18n';
+import { levelLabels, useGameTranslation, type Language } from '@/game/i18n';
 import { Picture } from '@/game/icons';
+import { LanguageOptions } from '@/game/language-options';
 import { Sheet } from '@/game/sheet';
 import { bold, Button, ink, styles as gameStyles } from '@/game/ui';
 
@@ -10,25 +11,23 @@ import { hangmanLevels, maxMissLimit, minMissLimit, type HangmanLevel } from './
 
 export type HangmanOptions = { level: HangmanLevel; missLimit: number; sound: boolean };
 
-type SettingsProps = { initial: HangmanOptions; onSave: (values: HangmanOptions) => void } & (
-  { onClose: () => void } | { canStart: boolean }
-);
+type OptionsProps = {
+  values: HangmanOptions;
+  onChange: (update: (current: HangmanOptions) => HangmanOptions) => void;
+};
 
-export function HangmanSettings(props: SettingsProps) {
-  const { initial, onSave } = props;
+function HangmanFields({ values, onChange, inRound = false }: OptionsProps & { inRound?: boolean }) {
   const { t } = useGameTranslation();
-  const [values, setValues] = useState(initial);
   const { level, missLimit, sound } = values;
-  const inRound = 'onClose' in props;
 
-  const fields = (
+  return (
     <View style={styles.sections}>
       <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.title}>{t('difficulty')}</Text>
         <View style={styles.options}>
           {hangmanLevels.map(value => (
             <Button key={value} variant="secondary" style={styles.option} label={t(levelLabels[value])}
-              selected={value === level} silent={!sound} onPress={() => setValues(current => ({ ...current, level: value }))} />
+              selected={value === level} silent={!sound} onPress={() => onChange(current => ({ ...current, level: value }))} />
           ))}
         </View>
       </View>
@@ -37,41 +36,60 @@ export function HangmanSettings(props: SettingsProps) {
         <View style={styles.stepper}>
           <Button label={t('hangmanFewerMisses')} variant="tool" icon="minus" iconOnly silent={!sound}
             disabled={missLimit <= minMissLimit}
-            onPress={() => setValues(current => ({ ...current, missLimit: Math.max(minMissLimit, current.missLimit - 1) }))} />
+            onPress={() => onChange(current => ({ ...current, missLimit: Math.max(minMissLimit, current.missLimit - 1) }))} />
           <Text aria-live="polite" accessibilityLiveRegion="polite" style={styles.value}>{missLimit}</Text>
           <Button label={t('hangmanMoreMisses')} variant="tool" icon="plus" iconOnly silent={!sound}
             disabled={missLimit >= maxMissLimit}
-            onPress={() => setValues(current => ({ ...current, missLimit: Math.min(maxMissLimit, current.missLimit + 1) }))} />
+            onPress={() => onChange(current => ({ ...current, missLimit: Math.min(maxMissLimit, current.missLimit + 1) }))} />
         </View>
         {inRound && <Text style={gameStyles.paragraph}>{t('hangmanRoundSettingsHint')}</Text>}
       </View>
       <View style={styles.section}>
-        <Text accessibilityRole="header" style={styles.title}>{t('hangmanSound')}</Text>
+        <Text accessibilityRole="header" style={styles.title}>{t('sound')}</Text>
         <View style={styles.options}>
           <Button variant="secondary" style={styles.option} label={t('soundOn')} icon="speaker"
-            selected={sound} silent={!sound} onPress={() => setValues(current => ({ ...current, sound: true }))} />
+            selected={sound} silent={!sound} onPress={() => onChange(current => ({ ...current, sound: true }))} />
           <Button variant="secondary" style={styles.option} label={t('soundOff')} icon="mute"
-            selected={!sound} silent onPress={() => setValues(current => ({ ...current, sound: false }))} />
+            selected={!sound} silent onPress={() => onChange(current => ({ ...current, sound: false }))} />
         </View>
       </View>
     </View>
   );
+}
 
-  if (inRound) {
-    return (
-      <Sheet title={t('settings')} onClose={props.onClose}
-        footer={<Button label={t('apply')} icon="check" silent={!sound} onPress={() => onSave(values)} />}>
-        {fields}
-      </Sheet>
-    );
-  }
+export function HangmanSetup({ values, onChange, canStart, onStart }: OptionsProps & {
+  canStart: boolean; onStart: () => void;
+}) {
+  const { t } = useGameTranslation();
 
   return (
     <>
-      {fields}
-      <Button variant="start" label={t(props.canStart ? 'start' : 'hangmanLoading')} icon="play"
-        disabled={!props.canStart} silent={!sound} onPress={() => onSave(values)} />
+      <HangmanFields values={values} onChange={onChange} />
+      <Button variant="start" label={t(canStart ? 'start' : 'hangmanLoading')} icon="play"
+        disabled={!canStart} silent={!values.sound} onPress={onStart} />
     </>
+  );
+}
+
+export function HangmanSettings({ initial, inRound, onClose, onSave }: {
+  initial: HangmanOptions; inRound: boolean; onClose: () => void;
+  onSave: (values: HangmanOptions, language: Language) => void;
+}) {
+  const { t, language } = useGameTranslation();
+  const [selectedLanguage, setSelectedLanguage] = useState(language);
+  const [values, setValues] = useState(initial);
+
+  return (
+    <Sheet title={t('settings')} onClose={onClose}
+      footer={<Button label={t('apply')} icon="check" silent={!values.sound} onPress={() => onSave(values, selectedLanguage)} />}>
+      <View style={styles.sections}>
+        <View style={styles.section}>
+          <LanguageOptions selected={selectedLanguage} onSelect={setSelectedLanguage} silent={!values.sound} />
+          {inRound && selectedLanguage !== language && <Text style={gameStyles.paragraph}>{t('hangmanLanguageRestart')}</Text>}
+        </View>
+        <HangmanFields values={values} onChange={setValues} inRound={inRound} />
+      </View>
+    </Sheet>
   );
 }
 

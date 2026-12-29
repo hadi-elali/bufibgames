@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
+import { isCrosswordLevel, type CrosswordLevel } from '@/games/crossword/round';
 import { isHangmanLevel, isHangmanMissLimit, type HangmanLevel } from '@/games/hangman/round';
 
 import { chooseClueStarter, customIndex, defaultConfig, maxSpies, minuteOptions, pool, type Config, type Game } from './game';
@@ -14,6 +15,7 @@ export type Session = {
   language: Language;
   tasbihLevel?: HangmanLevel;
   tasbihMissLimit?: number;
+  crosswordLevel?: CrosswordLevel;
 };
 
 export const freshSession = (): Session => ({ config: defaultConfig(), game: null, names: [], used: [], language: defaultLanguage });
@@ -77,6 +79,8 @@ export async function loadSession(): Promise<Session> {
       if (isHangmanLevel(level)) fallback.tasbihLevel = level;
       const missLimit = Number(window.localStorage.getItem(webStorageKey + '-tasbih-miss-limit') ?? NaN);
       if (isHangmanMissLimit(missLimit)) fallback.tasbihMissLimit = missLimit;
+      const crosswordLevel = Number(window.localStorage.getItem(webStorageKey + '-crossword-level') ?? NaN);
+      if (isCrosswordLevel(crosswordLevel)) fallback.crosswordLevel = crosswordLevel;
     }
     const raw = Platform.OS === 'web' ? window.sessionStorage.getItem(webStorageKey) : await AsyncStorage.getItem(storageKey);
     const saved: unknown = raw && JSON.parse(raw);
@@ -91,6 +95,7 @@ export async function loadSession(): Promise<Session> {
         language: Platform.OS !== 'web' && isLanguage(saved.language) ? saved.language : fallback.language,
         tasbihLevel: fallback.tasbihLevel ?? (isHangmanLevel(saved.tasbihLevel) ? saved.tasbihLevel : undefined),
         tasbihMissLimit: fallback.tasbihMissLimit ?? (isHangmanMissLimit(saved.tasbihMissLimit) ? saved.tasbihMissLimit : undefined),
+        crosswordLevel: fallback.crosswordLevel ?? (isCrosswordLevel(saved.crosswordLevel) ? saved.crosswordLevel : undefined),
       };
     }
   } catch {
@@ -121,6 +126,9 @@ export async function saveSession(session: Session) {
       window.localStorage.setItem(webStorageKey + '-language', session.language);
       if (session.tasbihLevel !== undefined) window.localStorage.setItem(webStorageKey + '-tasbih-level', String(session.tasbihLevel));
       if (session.tasbihMissLimit !== undefined) window.localStorage.setItem(webStorageKey + '-tasbih-miss-limit', String(session.tasbihMissLimit));
+      if (session.crosswordLevel !== undefined) {
+        window.localStorage.setItem(webStorageKey + '-crossword-level', String(session.crosswordLevel));
+      }
     } else await AsyncStorage.setItem(storageKey, serialized);
   } catch {
     // Keep playing if writes are disabled or the device is out of space.
