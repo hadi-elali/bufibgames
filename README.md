@@ -4,9 +4,17 @@ Ein Spiel für 3 bis 16 Personen auf einem gemeinsamen Gerät. Gebt Hinweise zum
 
 ## Website lokal starten
 
+Für die lokale Entwicklung Node.js 24 LTS (ab 24.3) verwenden. Der GitHub-Pages-Build läuft ebenfalls mit Node.js 24.
+
 ```sh
 npm ci
 npm run web
+```
+
+Bei einem Metro-Fehler wie `Requiring unknown module` den laufenden Server mit `Ctrl+C` beenden, den Cache beim Neustart leeren und anschließend die Seite im Browser mit `Cmd+Shift+R` (macOS) oder `Ctrl+Shift+R` (Windows/Linux) neu laden.
+
+```sh
+npm run web -- --clear
 ```
 
 ## Produktionsbuild prüfen

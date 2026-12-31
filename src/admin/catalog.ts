@@ -4,11 +4,20 @@ import { storeItem, type CatalogGame, type Entry, type Item } from '@/games/cont
 import { loadCrosswordItems, puzzleFromItem } from '@/games/crossword/catalog';
 import { loadHangmanItems } from '@/games/hangman/catalog';
 import { normalizeWord } from '@/games/hangman/round';
+import { loadMemoryItems, prepareMemoryItem } from '@/games/memory/catalog';
 
 export const gameNames: Record<CatalogGame, string> = {
   'shia-imposter': 'Shia Imposter',
   hangman: 'Hangmann',
   crossword: 'Kreuzworträtsel',
+  memory: 'Ahlul Bayt Memory',
+};
+
+export const itemNouns: Record<CatalogGame, string> = {
+  'shia-imposter': 'Begriff',
+  hangman: 'Wort',
+  crossword: 'Rätsel',
+  memory: 'Deck',
 };
 
 export const adminGames = Object.keys(gameNames).filter((game): game is CatalogGame => game in gameNames);
@@ -22,6 +31,7 @@ export function newItem(game: CatalogGame): Item {
     case 'shia-imposter': return { ...base, game, translations: [] };
     case 'hangman': return { ...base, game, word: '' };
     case 'crossword': return { ...base, game, title: '', entries: [blankEntry, { ...blankEntry, direction: 'down' }] };
+    case 'memory': return { id: null, active: true, game, title: '', pairs: [{ id: 1, first: '', second: '' }] };
   }
 }
 
@@ -29,7 +39,8 @@ export function itemTitle(item: Item) {
   switch (item.game) {
     case 'shia-imposter': return item.translations.find(row => row.language_code === 'de')?.word ?? 'Begriff ohne deutschen Namen';
     case 'hangman': return item.word;
-    case 'crossword': return item.title;
+    case 'crossword':
+    case 'memory': return item.title;
   }
 }
 
@@ -58,6 +69,7 @@ function contentForSave(item: Item, language: Language): Item {
         ...item, title: item.title.trim(),
         entries: item.entries.map(entry => ({ ...entry, clue: entry.clue.trim(), solution: entry.solution.trim() })),
       };
+    case 'memory': return prepareMemoryItem(item);
   }
 }
 
@@ -68,7 +80,11 @@ export function errorMessage(error: unknown) {
 export function listItems(game: CatalogGame, scope: string, signal: AbortSignal): Promise<Item[]> {
   if (game === 'shia-imposter') return loadImposterItems(scope, signal);
   if (!isLanguage(scope)) return Promise.resolve([]);
-  return game === 'hangman' ? loadHangmanItems(scope, signal) : loadCrosswordItems(scope, signal);
+  switch (game) {
+    case 'hangman': return loadHangmanItems(scope, signal);
+    case 'crossword': return loadCrosswordItems(scope, signal);
+    case 'memory': return loadMemoryItems(scope);
+  }
 }
 
 export function saveItem(item: Item, scope: string, items: Item[]) {

@@ -162,7 +162,11 @@ const words = new Map<string, readonly [en: string, ar: string, fa: string]>([
 
 const columns = { en: 0, ar: 1, fa: 2 } as const;
 
-export function localizedWord(word: string, category: string, language: Language) {
-  if (language === 'de' || category === customCategory) return word;
+export function localizedBundledWord(word: string, language: Language) {
+  if (language === 'de') return word;
   return words.get(word)?.[columns[language]] ?? word;
+}
+
+export function localizedWord(word: string, category: string, language: Language) {
+  return category === customCategory ? word : localizedBundledWord(word, language);
 }

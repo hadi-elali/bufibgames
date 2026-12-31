@@ -4,10 +4,10 @@ import { StyleSheet, Switch, Text, View } from 'react-native';
 import { palette } from '@/constants/palette';
 import { languages, type Language } from '@/game/i18n';
 import { Button } from '@/game/ui';
-import type { Entry, Item, PuzzleItem } from '@/games/content';
+import type { Entry, Item, MemoryItem, MemoryPair, PuzzleItem } from '@/games/content';
 import { puzzleFromItem } from '@/games/crossword/catalog';
 
-import { blankEntry, contentLanguages, difficulties, errorMessage } from './catalog';
+import { blankEntry, contentLanguages, difficulties, errorMessage, itemNouns } from './catalog';
 import { Field, Notice, styles } from './ui';
 
 function CrosswordFields({ draft, language, disabled, update }: {
@@ -83,6 +83,50 @@ function CrosswordFields({ draft, language, disabled, update }: {
   );
 }
 
+function MemoryFields({ draft, language, disabled, update }: {
+  draft: MemoryItem;
+  language: Language;
+  disabled: boolean;
+  update: (next: MemoryItem) => void;
+}) {
+  function changePair(id: number, patch: Partial<MemoryPair>) {
+    update({ ...draft, pairs: draft.pairs.map(pair => pair.id === id ? { ...pair, ...patch } : pair) });
+  }
+
+  function addPair() {
+    const id = Math.max(0, ...draft.pairs.map(pair => pair.id)) + 1;
+    update({ ...draft, pairs: [...draft.pairs, { id, first: '', second: '' }] });
+  }
+
+  return (
+    <>
+      <Field label="Deckname" value={draft.title} onChangeText={title => update({ ...draft, title })}
+        editable={!disabled} maxLength={100} accessibilityLanguage={language} multilingual />
+      <Text accessibilityRole="header" style={styles.heading}>Kartenpaare</Text>
+      {draft.pairs.map((pair, index) => (
+        <View key={pair.id} role="group" accessibilityLabel={`Paar ${index + 1}`} style={local.entry}>
+          <View style={[styles.row, local.entryHeader]}>
+            <Text style={styles.label}>Paar {index + 1}</Text>
+            <Button label={`Paar ${index + 1} entfernen`} variant="link" style={styles.wrapButton} disabled={disabled}
+              onPress={() => update({ ...draft, pairs: draft.pairs.filter(current => current.id !== pair.id) })} />
+          </View>
+          <View style={styles.row}>
+            <View style={local.cardField}>
+              <Field label="Karte 1" value={pair.first} onChangeText={first => changePair(pair.id, { first })}
+                editable={!disabled} maxLength={160} accessibilityLanguage={language} multilingual />
+            </View>
+            <View style={local.cardField}>
+              <Field label="Karte 2" value={pair.second} onChangeText={second => changePair(pair.id, { second })}
+                editable={!disabled} maxLength={160} accessibilityLanguage={language} multilingual />
+            </View>
+          </View>
+        </View>
+      ))}
+      <Button label="Kartenpaar hinzufügen" icon="plus" variant="secondary" disabled={disabled} onPress={addPair} />
+    </>
+  );
+}
+
 export function Editor({ item, scope, scopeLabel, onCancel, onSave }: {
   item: Item;
   scope: string;
@@ -95,7 +139,6 @@ export function Editor({ item, scope, scopeLabel, onCancel, onSave }: {
   const [busy, setBusy] = useState(false);
   const saving = useRef(false);
   const language = scope as Language;
-  const noun = item.game === 'crossword' ? 'Rätsel' : item.game === 'hangman' ? 'Wort' : 'Begriff';
 
   async function save() {
     if (saving.current) return;
@@ -115,18 +158,20 @@ export function Editor({ item, scope, scopeLabel, onCancel, onSave }: {
   return (
     <View style={styles.panel}>
       <Text accessibilityRole="header" aria-level={2} style={styles.heading}>
-        {noun} {item.id ? 'bearbeiten' : 'anlegen'}
+        {itemNouns[item.game]} {item.id ? 'bearbeiten' : 'anlegen'}
       </Text>
       <Text style={styles.body}>{scopeLabel}</Text>
-      <View style={styles.group}>
-        <Text style={styles.label}>Schwierigkeit</Text>
-        <View style={styles.row}>
-          {difficulties.map((label, difficulty) => (
-            <Button key={label} label={label} variant="secondary" style={styles.wrapButton} disabled={busy}
-              selected={draft.difficulty === difficulty} onPress={() => setDraft({ ...draft, difficulty })} />
-          ))}
+      {draft.game !== 'memory' && (
+        <View style={styles.group}>
+          <Text style={styles.label}>Schwierigkeit</Text>
+          <View style={styles.row}>
+            {difficulties.map((label, difficulty) => (
+              <Button key={label} label={label} variant="secondary" style={styles.wrapButton} disabled={busy}
+                selected={draft.difficulty === difficulty} onPress={() => setDraft({ ...draft, difficulty })} />
+            ))}
+          </View>
         </View>
-      </View>
+      )}
       {draft.game === 'shia-imposter' && contentLanguages.map(code => {
         const translation = draft.translations.find(row => row.language_code === code);
         const update = (patch: { word?: string; hint?: string }) => setDraft({
@@ -151,6 +196,7 @@ export function Editor({ item, scope, scopeLabel, onCancel, onSave }: {
           editable={!busy} maxLength={64} accessibilityLanguage={language} multilingual />
       )}
       {draft.game === 'crossword' && <CrosswordFields draft={draft} language={language} disabled={busy} update={setDraft} />}
+      {draft.game === 'memory' && <MemoryFields draft={draft} language={language} disabled={busy} update={setDraft} />}
       <View style={[styles.row, local.entryHeader]}>
         <Text style={styles.label}>Im Spiel aktiv</Text>
         <Switch accessibilityLabel="Im Spiel aktiv" disabled={busy} value={draft.active}
@@ -169,6 +215,7 @@ const local = StyleSheet.create({
   entry: { borderWidth: 1, borderColor: palette.border, borderRadius: 14, padding: 12, gap: 10 },
   entryHeader: { justifyContent: 'space-between' },
   coordinate: { flex: 1, minWidth: 85 },
+  cardField: { flexBasis: '45%', flexGrow: 1, minWidth: 160 },
   grid: { width: '100%', maxWidth: 410, padding: 5, backgroundColor: palette.ink, borderRadius: 6 },
   gridRow: { flexDirection: 'row' },
   cell: { aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },

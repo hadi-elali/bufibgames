@@ -2,7 +2,7 @@
 
 Diese Datei ist das gemeinsame, fortlaufende Arbeitsprotokoll für alle LLMs an diesem Projekt. Vor jeder Aufgabe lesen und nach jeder Aufgabe einen neuen Eintrag ergänzen. Den aktuellen Stand bei Bedarf aktualisieren, frühere Einträge erhalten und keine Zugangsdaten eintragen. Angaben zu früheren Arbeiten beruhen auf dem sichtbaren Repository; unbekannte Details nicht erfinden.
 
-## Aktueller Stand (29.12.2026)
+## Aktueller Stand (31.12.2026)
 
 - **Projekt:** „Imposter – Shia Edition“, ein Spiel für 3 bis 16 Personen auf einem gemeinsamen Gerät. Das Repository liegt im Ordner `shia-imposter`; daneben liegt eine eigenständige HTML-Datei.
 - Die App verwendet Expo SDK 58, React Native, TypeScript und Expo Router. Die Spielrouten liegen unter `src/app/games/`, die Spiellogik in `src/game/` und `src/games/`.
@@ -11,11 +11,14 @@ Diese Datei ist das gemeinsame, fortlaufende Arbeitsprotokoll für alle LLMs an 
 - Die Shia-Imposter-Kachel und das Titelbild im Spiel verwenden `assets/images/shia-imposter-title-image.png`.
 - Hangmann zeigt `assets/images/hangman-logo.png` auf der Kachel und vor dem Rundenstart. `assets/game/tasbih-background.jpg` dient als Spielhintergrund.
 - Shia Imposter und Hangmann können Supabase-Wortlisten laden und greifen bei fehlenden Listen auf eingebaute Wörter zurück. Hangmann liest bei `published` aktive Einträge auf Deutsch, Englisch, Arabisch oder Farsi. Schwierigkeitsstufe und Fehlerlimit gelten ab der nächsten Runde. Konfiguration erfolgt über lokale Umgebungsvariablen.
-- Der Mehrspiele-Katalog definiert Hangmann unter der Spiel-ID `hangman` mit `coming_soon`. `supabase/hangman_seed_shia.sql` enthält 30 Begriffe zum schiitischen Islam in vier Sprachen. `supabase/hangman_seed_de.sql` enthält die allgemeine deutsche Startwortliste. `supabase/hangman_publish.sql` enthält die separate Freigabe. Der Bereitstellungsstand der verbundenen Datenbank ist offen.
+- Der Mehrspiele-Katalog legt Hangmann und Kreuzworträtsel bei der Ersteinrichtung mit `coming_soon` an. Im verbundenen Supabase-Projekt haben beide Spiele den Status `published`. `supabase/hangman_seed_shia.sql` enthält je 30 Begriffe zum schiitischen Islam in vier Sprachen. `supabase/hangman_seed_de.sql` enthält die allgemeine deutsche Startwortliste. `supabase/hangman_publish.sql` enthält die separate Freigabe.
 - Kreuzworträtsel enthält je sechs Rätsel auf Deutsch, Englisch, Arabisch und Farsi. Die Kachel und der Einstieg nutzen `assets/images/crossword-logo.png`. Die Spieleübersicht rahmt das Logo wie bei Shia Imposter ein. App-Sprache, Ton und Schwierigkeitsfilter sind vor und während des Spiels einstellbar. Bei `published` verwendet die App gültige, aktive Rätsel aus dem Supabase-Katalog, sofern welche in der App-Sprache vorhanden sind. `supabase/crossword_seed.sql` enthält die 24 eingebauten Rätsel für den Import. `supabase/crossword_publish.sql` enthält die separate Freigabe.
+- Ahlul Bayt Memory ist über die Spieleübersicht und `/games/memory` verfügbar. Die eingebaute Vollrunde kombiniert die Namen und Titel des Propheten Muhammad, Fatimas und der zwölf Imame. Die Kurzrunde mischt sieben dieser Paare. Spielregeln, Sprache, Ton und Rundengröße sind in der Spielansicht erreichbar.
+- Erklär’s! – Shia Edition ist über die Spieleübersicht und `/games/erklaers` verfügbar. Zwei Teams spielen abwechselnd mit einem gemeinsamen Stapel aus 30 eingebauten Karten. Spieltexte und Karten folgen der App-Sprache. Teamnamen, Zugdauer und Rundenzahl sind vor dem Spiel einstellbar. Standard sind 60 Sekunden und drei Runden.
+- Im Admin-Dashboard lassen sich unter Ahlul Bayt Memory eigene Decks mit Textpaaren pro Sprache anlegen, bearbeiten und deaktivieren. Aktive Decks stehen im Spiel neben dem eingebauten Deck zur Auswahl. Die Speicherung erfolgt lokal im Browser oder auf dem Gerät.
+- Versregen ist über die Spieleübersicht und `/games/verse-rain` verfügbar. Das Spiel liefert den arabischen Text und die Rezitationen für die Suren 110 bis 114 mit. Es nutzt die vorhandene App-Sprache und Toneinstellung sowie ein separat gespeichertes Falltempo. Die Quellen sind im Spiel verlinkt.
 - Fünf schnelle Tipps auf das Logo der Spieleübersicht öffnen `/admin` direkt. Das Dashboard speichert bearbeitete Imposter-Kategorien und Hangmann- oder Kreuzworträtsel-Sprachen lokal im Browser oder auf dem Gerät. Die Spiele verwenden für übrige Listen den vorhandenen öffentlichen Katalog oder die eingebauten Startinhalte.
-- Der GitHub-Actions-Workflow für Pages startet beim Push auf `main`. Der Push von `12266d6` wurde erfolgreich veröffentlicht. Der lokal korrigierte Workflow übernimmt die öffentliche Supabase-Konfiguration aus GitHub-Secrets oder Repository-Variablen.
-- Am 29.12.2026 war `37b670b` („kreuzworträsel“) der sichtbare Commit. Weitere Einstellungsänderungen und der erweiterte Rätselkatalog lagen im Arbeitsverzeichnis.
+- Die Website ist unter [bufib games](https://hadi-elali.github.io/bufibgames/) veröffentlicht. Der Pages-Workflow im GitHub-Repository `hadi-elali/bufibgames` startet bei Pushes auf `main` und liest die öffentliche Supabase-Konfiguration aus den Repository-Variablen `EXPO_PUBLIC_SUPABASE_URL` und `EXPO_PUBLIC_SUPABASE_KEY`.
 
 ## Nachvollziehbare bisherige Entwicklung
 
@@ -181,6 +184,30 @@ Create one new original transparent game logo for the third title in this exact 
 - **Prüfung:** Der veröffentlichte Pages-Build enthielt keine Supabase-Projekt-URL. Die öffentliche REST-Abfrage am verbundenen Supabase-Projekt lieferte `published` für Hangmann und Kreuzworträtsel. Workflow-Prüfung, Lint, TypeScript und lokaler Webexport mit eingebetteter Supabase-Konfiguration waren erfolgreich.
 - **Offen:** Der nächste Push auf `main` muss die korrigierte Workflow-Datei enthalten, damit GitHub den Fix veröffentlicht.
 
+### 31.12.2026 – Hangmann und Crossword auf GitHub Pages freigeschaltet
+
+- **Bearbeitung:** Codex (OpenAI, GPT-6).
+- **Ergebnis:** Die öffentliche Datenbankabfrage lieferte `published` für beide Spiele. Der Pages-Build hatte keine Supabase-Konfiguration, weil im GitHub-Repository keine passenden Variablen oder Secrets hinterlegt waren. Die Projekt-URL und der öffentliche Publishable Key wurden als Repository-Variablen hinterlegt. Der Pages-Workflow auf `main` veröffentlichte die Website erneut. [Workflow-Lauf](https://github.com/hadi-elali/bufibgames/actions/runs/53006356358)
+- **Prüfung:** Das veröffentlichte Bundle enthält die Konfiguration. Beide Spielrouten antworten mit HTTP 200. In Chrome wurden beide Spiele aus der Übersicht geöffnet, gestartet und mit einer Buchstabeneingabe geprüft. Lint und TypeScript waren erfolgreich.
+
+### 31.12.2026 – Ahlul Bayt Memory hinzugefügt
+
+- **Bearbeitung** durch Codex (OpenAI, GPT-6).
+- **Ergebnis** ist ein Memory mit 14 Namens- und Titelpaaren gemäß dem zwölfer-schiitischen Verzeichnis in [Al-Mizan, Band 1, Anhang A](https://al-islam.org/al-mizan-exegesis-quran-volume-1-sayyid-muhammad-husayn-tabatabai/appendix-chronological-list-fourteen-infallibles). Die Karte von Imam Ali passt zu Amir al-Mu’minin. Bei Namensgleichheit unterscheidet die Nummer des Imams die Karten. Die Runde behält beim Sprachwechsel ihren Fortschritt. Die Spielinhalte werden mit der App ausgeliefert.
+- **Grafiken** aus dem integrierten ImageGen-Werkzeug liegen als `assets/images/memory-logo.png` und `assets/game/memory-background.jpg` im Projekt. Das Hangmann-Logo diente als Stilreferenz für den Schriftzug.
+- **Prüfung** mit Lint, TypeScript und Expo-Exporten für Web, Android und iOS. Der Logiktest prüfte beide Rundengrößen, alle Kartengesichter in vier Sprachen, Mischen, passende und unpassende Karten, die Eingabesperre und den Rundengewinn. In Chrome wurden der Einstieg aus der Spieleübersicht, beide Grafiken, das 390-Pixel-Layout, alle 14 Paare, der Neustart, Sprachwechsel in der Runde und das erneute Laden der Einstellungen geprüft.
+
+<details>
+<summary>ImageGen-Prompts für Logo und Hintergrund</summary>
+
+```text
+Create an original transparent logo for a sibling game in this collection. Use the supplied Hangmann logo as the style reference. The only headline must read exactly MEMORY, spelled M-E-M-O-R-Y. The only other text must read exactly AHLUL BAYT, on a warm gold ribbon below. Match the reference’s playful rounded arcade lettering, icy white-to-blue faces, dark navy outlines, dimensional violet depth, and a few small gold sparkles. Place a small pair of overlapping decorated memory cards beside the word, subordinate to the text. Wide approximately 3:1 composition, everything within frame, crisp at small sizes, genuinely transparent surrounding canvas, no scene or extra text.
+
+Create a landscape background illustration for an Ahlul Bayt educational memory card game. Show a quiet Islamic courtyard at blue hour, with an elegant ivory arched colonnade, deep indigo shadows, subtle turquoise geometric tilework and a few warm brass lanterns around the edges. Use soft painterly lighting and keep the center dark and low-detail so cream cards and text stay legible. No people, portraits, calligraphy, letters, logos, cards or watermarks.
+```
+
+</details>
+
 ## Vorlage für weitere Einträge
 
 ```markdown
@@ -191,3 +218,45 @@ Create one new original transparent game logo for the third title in this exact 
 - **Prüfung:** Ausgeführte Prüfungen und Ergebnisse; nicht ausgeführte Prüfungen mit Grund.
 - **Offen:** Bekannte Probleme, nächste Schritte und wichtige Übergabehinweise.
 ```
+
+### 31.12.2026 – Ideen für weitere Spiele
+
+- Codex (OpenAI, GPT-6) hat den Spielkatalog, vorhandene Themen und lokale Routen geprüft. Ahlul Bayt Memory und Verse Rain sind im Arbeitsverzeichnis als Spielrouten vorhanden. Quizduell ist als Platzhalter eingetragen.
+- Vorgeschlagen wurden ein lokales Quizduell, ein Teamspiel zum Erklären von Begriffen, ein Sortierspiel, eine Kartenrunde zu Orten und ein Deduktionsspiel mit gestaffelten Hinweisen. Die Arbeit blieb bei Vorschlägen.
+- `npm run lint` und `./node_modules/.bin/tsc --noEmit` waren erfolgreich. Lint meldete Warnungen zur experimentellen Modulunterstützung in Node.
+
+### 31.12.2026 – Versregen hinzugefügt
+
+- **Bearbeitung** durch Codex (OpenAI, GPT-6).
+- **Ergebnis** ist ein Spiel mit fallenden Verskarten für An-Nasr, Al-Masad, Al-Ichlās, Al-Falaq und An-Nās. Im Standardtempo erreichen die Karten nach 3,2 Sekunden den unteren Rand und bleiben dort antippbar. Beim Einsammeln und Anhören fallen die übrigen Karten weiter. Nach dem letzten Vers spielt die gesamte Sure mit synchroner Hervorhebung. Das mit ImageGen gestaltete Logo `assets/images/verse-rain-logo.png` übernimmt den Schriftzugstil und das gelbe Band der bestehenden Spiele.
+- **Quellen** sind das Tanzil Project für den unverändert gespeicherten arabischen Text und Aaqib Azeez für die CC0-Rezitationen. Die Audiodateien wurden als Mono-MP3 neu kodiert. Alle fünf Aufnahmen sind einzeln im Spiel verlinkt. [Tanzil Project](https://tanzil.net/) · [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Recitations_of_the_Qur%27an_by_Aaqib_Azeez)
+- **Prüfung** in Chrome bei 390 Pixel Breite umfasste Spielekachel, sechs Quellenlinks, alle 23 Verse in fünf Runden, Bewegung während der Wiedergabe und nach einem richtigen Tipp, Hörhilfe, ganze Rezitation mit Hervorhebung, Neustart und gespeicherte Einstellungen einschließlich arabischer Oberfläche. Alle Verse wurden mit dem Tanzil-Export verglichen. Lint sowie die Expo-Exporte für Web, Android und iOS liefen erfolgreich.
+- **Offen** war beim letzten TypeScript-Lauf die parallel in Arbeit befindliche Route `/games/erklaers`. Der Lauf meldete diesen einen Katalogeintrag.
+
+### 31.12.2026 – Eigene Memory-Decks im Admin-Dashboard
+
+- **Bearbeitung** durch Codex (OpenAI, GPT-6).
+- **Ergebnis** ist ein Deck-Editor mit Deckname, Kartenpaaren und Aktivschalter. Die Speicherung nutzt den vorhandenen lokalen Spielkatalog. Eigene Decks sind nach Sprache getrennt und erscheinen im Memory, wenn sie aktiv sind. Die Kurzrunde ist für Decks mit mehr als sieben Paaren verfügbar.
+- **Prüfung** in Chrome bei 390 Pixel Breite umfasste den Einstieg über das Logo, Fehler bei leeren und doppelten Kartentexten, Anlegen, Bearbeiten, Deaktivieren, Wiederöffnen, Deutsch und Arabisch, den Gewinn mit eigenen Karten und den Wechsel zum 14-Paare-Deck. Der Logiktest prüfte eigene Decks mit 1 bis 22 Paaren und beide Rundengrößen. Lint, TypeScript und die Expo-Exporte für Web, Android und iOS waren erfolgreich.
+
+### 31.12.2026 – Erklär’s! – Shia Edition hinzugefügt
+
+- Bearbeitet von Codex (OpenAI, GPT-6).
+- Die Spielroute `/games/erklaers` bietet Teamübergabe, Countdown, Kartenaktionen, Zwischenstand und Endstand mit Sieg oder Gleichstand. Die Teams greifen über alle Züge auf denselben gemischten Stapel zu. Die 30 Begriffe stammen aus den Imposter-Wortlisten und haben je drei verbotene Wörter auf Deutsch, Englisch, Arabisch und Farsi. Die App speichert Einstellungen für Zugdauer und Rundenzahl lokal.
+- Das integrierte ImageGen-Werkzeug erzeugte `assets/images/erklaers-logo.png` nach Vorlage der Logos von Hangmann und Memory. Das transparente Logo erscheint auf der Kachel und der Startansicht.
+- Lint, TypeScript und der Webexport waren erfolgreich. In Chrome wurde die Route aus der Kachel geöffnet. Der weitere Browserdurchlauf wurde im Freigabedialog abgelehnt. Ein lokaler Komponententest prüfte den Ablauf mit simulierter Zeit bis zum Endstand, einschließlich Zeitablauf, Kartenwechsel, Teamwechsel, schneller Doppeltipps, abgelaufener Eingaben, Gleichstand, Sieg und Neustart.
+
+<details>
+<summary>ImageGen-Prompt für das Logo</summary>
+
+```text
+Create one original game logo for this same family of games, for the game about describing and guessing words. Reference image 1 (Hangmann) guides the lettering, shades, and Shia Edition ribbon. Reference image 2 (Memory) guides the scale and placement of a small game-specific emblem. The one main headline reads exactly ERKLÄR’S! (E R K L Ä R apostrophe S exclamation, keep both distinct umlaut dots above the Ä, and keep the apostrophe distinct). The only other lettering reads exactly SHIA EDITION centered on the gold ribbon. Match the sibling logos: large rounded, gently arched icy white-to-blue arcade lettering, strong nearly black navy outlines, dimensional deep violet extrusion, a wide warm yellow curled ribbon with orange tails beneath, and a few small four-point gold sparkles. Place a small compact emblem of two overlapping speech bubbles, in gold and light turquoise with navy outlines, at the end of the headline like the cards beside MEMORY. The bubbles contain no letters. Keep the emblem smaller than the main word, and keep the headline legible at mobile card scale. Wide 3:1 artboard with snug transparent margins all around, everything within frame, genuine empty alpha outside the logo, no rectangular background, cast shadow, extra text, watermark, or scene.
+```
+
+</details>
+
+### 31.12.2026 – Metro-Webserver nach Modulfehler neu gestartet
+
+- Bearbeitet von Codex (OpenAI, GPT-6).
+- Der bisherige Metro-Prozess auf Port 8081 lief mit Node.js 23.3.0. Die installierte Expo-Version schließt diese Node-Version aus. Metro wurde mit Node.js 24.19.0, leerem Bundler-Cache und aktivierter Dateiüberwachung neu gestartet. Die README beschreibt die Node-Version und den Neustart bei einem Modulfehler.
+- Lint und TypeScript waren erfolgreich. In einer separaten Chrome-Sitzung wurden die Spieleübersicht, der Aufruf von Memory, Versregen und Erklär’s! aus der Übersicht sowie ein erneutes Laden mit umgangenem Browsercache geprüft. Alle angeforderten Metro-Bundles antworteten mit HTTP 200. Der gemeldete Fehler ließ sich in dieser Sitzung nicht reproduzieren.

@@ -2,7 +2,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Platform } from 'react-native';
 
 import { isCrosswordLevel, type CrosswordLevel } from '@/games/crossword/round';
+import { isRoundCount, isTurnTime, type TurnTime } from '@/games/erklaers/round';
 import { isHangmanLevel, isHangmanMissLimit, type HangmanLevel } from '@/games/hangman/round';
+import { isVerseRainSpeed, type VerseRainSpeed } from '@/games/verse-rain/round';
+import { isMemorySize, type MemorySize } from '@/games/memory/round';
 
 import { chooseClueStarter, customIndex, defaultConfig, maxSpies, minuteOptions, pool, type Config, type Game } from './game';
 import { defaultLanguage, isLanguage, type Language } from './i18n';
@@ -16,6 +19,10 @@ export type Session = {
   tasbihLevel?: HangmanLevel;
   tasbihMissLimit?: number;
   crosswordLevel?: CrosswordLevel;
+  verseRainSpeed?: VerseRainSpeed;
+  memorySize?: MemorySize;
+  erklaersSeconds?: TurnTime;
+  erklaersRounds?: number;
 };
 
 export const freshSession = (): Session => ({ config: defaultConfig(), game: null, names: [], used: [], language: defaultLanguage });
@@ -81,6 +88,14 @@ export async function loadSession(): Promise<Session> {
       if (isHangmanMissLimit(missLimit)) fallback.tasbihMissLimit = missLimit;
       const crosswordLevel = Number(window.localStorage.getItem(webStorageKey + '-crossword-level') ?? NaN);
       if (isCrosswordLevel(crosswordLevel)) fallback.crosswordLevel = crosswordLevel;
+      const verseRainSpeed = window.localStorage.getItem(webStorageKey + '-verse-rain-speed');
+      if (isVerseRainSpeed(verseRainSpeed)) fallback.verseRainSpeed = verseRainSpeed;
+      const memorySize = Number(window.localStorage.getItem(webStorageKey + '-memory-size') ?? NaN);
+      if (isMemorySize(memorySize)) fallback.memorySize = memorySize;
+      const erklaersSeconds = Number(window.localStorage.getItem(webStorageKey + '-erklaers-seconds'));
+      if (isTurnTime(erklaersSeconds)) fallback.erklaersSeconds = erklaersSeconds;
+      const erklaersRounds = Number(window.localStorage.getItem(webStorageKey + '-erklaers-rounds'));
+      if (isRoundCount(erklaersRounds)) fallback.erklaersRounds = erklaersRounds;
     }
     const raw = Platform.OS === 'web' ? window.sessionStorage.getItem(webStorageKey) : await AsyncStorage.getItem(storageKey);
     const saved: unknown = raw && JSON.parse(raw);
@@ -96,6 +111,10 @@ export async function loadSession(): Promise<Session> {
         tasbihLevel: fallback.tasbihLevel ?? (isHangmanLevel(saved.tasbihLevel) ? saved.tasbihLevel : undefined),
         tasbihMissLimit: fallback.tasbihMissLimit ?? (isHangmanMissLimit(saved.tasbihMissLimit) ? saved.tasbihMissLimit : undefined),
         crosswordLevel: fallback.crosswordLevel ?? (isCrosswordLevel(saved.crosswordLevel) ? saved.crosswordLevel : undefined),
+        verseRainSpeed: fallback.verseRainSpeed ?? (isVerseRainSpeed(saved.verseRainSpeed) ? saved.verseRainSpeed : undefined),
+        memorySize: fallback.memorySize ?? (isMemorySize(saved.memorySize) ? saved.memorySize : undefined),
+        erklaersSeconds: fallback.erklaersSeconds ?? (isTurnTime(saved.erklaersSeconds) ? saved.erklaersSeconds : undefined),
+        erklaersRounds: fallback.erklaersRounds ?? (isRoundCount(saved.erklaersRounds) ? saved.erklaersRounds : undefined),
       };
     }
   } catch {
@@ -128,6 +147,16 @@ export async function saveSession(session: Session) {
       if (session.tasbihMissLimit !== undefined) window.localStorage.setItem(webStorageKey + '-tasbih-miss-limit', String(session.tasbihMissLimit));
       if (session.crosswordLevel !== undefined) {
         window.localStorage.setItem(webStorageKey + '-crossword-level', String(session.crosswordLevel));
+      }
+      if (session.verseRainSpeed !== undefined) {
+        window.localStorage.setItem(webStorageKey + '-verse-rain-speed', session.verseRainSpeed);
+      }
+      if (session.memorySize !== undefined) window.localStorage.setItem(webStorageKey + '-memory-size', String(session.memorySize));
+      if (session.erklaersSeconds !== undefined) {
+        window.localStorage.setItem(webStorageKey + '-erklaers-seconds', String(session.erklaersSeconds));
+      }
+      if (session.erklaersRounds !== undefined) {
+        window.localStorage.setItem(webStorageKey + '-erklaers-rounds', String(session.erklaersRounds));
       }
     } else await AsyncStorage.setItem(storageKey, serialized);
   } catch {

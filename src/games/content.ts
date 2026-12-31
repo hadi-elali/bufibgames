@@ -6,9 +6,9 @@ import { catalogTimeoutMs } from './status';
 
 type BaseItem = {
   id: string | null;
-  difficulty: number;
   active: boolean;
 };
+type RatedItem = BaseItem & { difficulty: number };
 
 export type Translation = { language_code: Language; word: string; hint: string | null };
 export type Entry = {
@@ -19,10 +19,12 @@ export type Entry = {
   solution: string;
 };
 
-export type TermItem = BaseItem & { game: 'shia-imposter'; translations: Translation[] };
-export type HangmanItem = BaseItem & { game: 'hangman'; word: string };
-export type PuzzleItem = BaseItem & { game: 'crossword'; title: string; entries: Entry[] };
-export type Item = TermItem | HangmanItem | PuzzleItem;
+export type TermItem = RatedItem & { game: 'shia-imposter'; translations: Translation[] };
+export type HangmanItem = RatedItem & { game: 'hangman'; word: string };
+export type PuzzleItem = RatedItem & { game: 'crossword'; title: string; entries: Entry[] };
+export type MemoryPair = { id: number; first: string; second: string };
+export type MemoryItem = BaseItem & { game: 'memory'; title: string; pairs: MemoryPair[] };
+export type Item = TermItem | HangmanItem | PuzzleItem | MemoryItem;
 export type CatalogGame = Item['game'];
 
 const keyFor = (game: CatalogGame, scope: string) => `shia-imposter:content:v1:${game}:${scope}`;

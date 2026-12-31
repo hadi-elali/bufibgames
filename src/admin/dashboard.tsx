@@ -7,7 +7,7 @@ import { Button } from '@/game/ui';
 import { sets } from '@/game/words';
 import type { CatalogGame, Item } from '@/games/content';
 
-import { adminGames, contentLanguages, difficulties, errorMessage, gameNames, itemTitle, listItems, newItem, saveItem } from './catalog';
+import { adminGames, contentLanguages, difficulties, errorMessage, gameNames, itemNouns, itemTitle, listItems, newItem, saveItem } from './catalog';
 import { Editor } from './editor';
 import { Field, Notice, styles } from './ui';
 
@@ -67,14 +67,13 @@ function Catalog({ game, scope, scopeLabel, onEdit }: {
     const keywords = item.game === 'shia-imposter' ? item.translations.map(row => row.word).join(' ') : itemTitle(item);
     return keywords.toLocaleLowerCase('de').includes(search);
   });
-  const singular = game === 'shia-imposter' ? 'Begriff' : game === 'hangman' ? 'Wort' : 'Rätsel';
 
   return (
     <View style={styles.panel}>
       {saved && <Notice>Änderungen gespeichert.</Notice>}
       <View style={[styles.row, local.between]}>
         <Text accessibilityRole="header" aria-level={2} style={styles.heading}>{scopeLabel}</Text>
-        <Button label={`${singular} hinzufügen`} icon="plus" style={styles.wrapButton} disabled={!items}
+        <Button label={`${itemNouns[game]} hinzufügen`} icon="plus" style={styles.wrapButton} disabled={!items}
           onPress={() => edit(newItem(game))} />
       </View>
       {items && (
@@ -96,7 +95,11 @@ function Catalog({ game, scope, scopeLabel, onEdit }: {
           style={({ pressed }) => [local.item, pressed && local.itemPressed]}>
           <View style={local.description}>
             <Text style={styles.label}>{itemTitle(item)}</Text>
-            <Text style={styles.body}>{difficulties[item.difficulty]} · {item.active ? 'Aktiv' : 'Inaktiv'}</Text>
+            <Text style={styles.body}>
+              {item.game === 'memory'
+                ? `${item.pairs.length} ${item.pairs.length === 1 ? 'Paar' : 'Paare'}`
+                : difficulties[item.difficulty]} · {item.active ? 'Aktiv' : 'Inaktiv'}
+            </Text>
           </View>
           <Text style={local.action}>Bearbeiten</Text>
         </Pressable>

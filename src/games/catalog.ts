@@ -13,7 +13,10 @@ type GameEntry = {
 } | { route?: never }) & ({ artwork: ImageProps['source'] } | { symbol: string });
 
 export const crosswordLogo: ImageProps['source'] = require('@/assets/images/crossword-logo.png');
+export const erklaersLogo: ImageProps['source'] = require('@/assets/images/erklaers-logo.png');
 export const hangmanLogo: ImageProps['source'] = require('@/assets/images/hangman-logo.png');
+export const verseRainLogo: ImageProps['source'] = require('@/assets/images/verse-rain-logo.png');
+export const memoryLogo: ImageProps['source'] = require('@/assets/images/memory-logo.png');
 
 export const games: readonly GameEntry[] = [
   {
@@ -38,5 +41,27 @@ export const games: readonly GameEntry[] = [
     title: 'crossword',
     description: 'crosswordDescription',
     artwork: crosswordLogo,
+  },
+  {
+    id: 'verse-rain',
+    route: '/games/verse-rain',
+    title: 'verseRain',
+    description: 'verseRainDescription',
+    artwork: verseRainLogo,
+  },
+  {
+    id: 'memory',
+    route: '/games/memory',
+    title: 'memory',
+    description: 'memoryDescription',
+    artwork: memoryLogo,
+  },
+  {
+    id: 'erklaers',
+    route: '/games/erklaers',
+    title: 'erklaers',
+    description: 'erklaersDescription',
+    groupSize: 'erklaersGroupSize',
+    artwork: erklaersLogo,
   },
 ];
