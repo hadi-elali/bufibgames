@@ -14,7 +14,7 @@ Diese Datei ist das gemeinsame, fortlaufende Arbeitsprotokoll für alle LLMs an 
 - Der Mehrspiele-Katalog definiert Hangmann unter der Spiel-ID `hangman` mit `coming_soon`. `supabase/hangman_seed_shia.sql` enthält 30 Begriffe zum schiitischen Islam in vier Sprachen. `supabase/hangman_seed_de.sql` enthält die allgemeine deutsche Startwortliste. `supabase/hangman_publish.sql` enthält die separate Freigabe. Der Bereitstellungsstand der verbundenen Datenbank ist offen.
 - Kreuzworträtsel enthält je sechs Rätsel auf Deutsch, Englisch, Arabisch und Farsi. Die Kachel und der Einstieg nutzen `assets/images/crossword-logo.png`. Die Spieleübersicht rahmt das Logo wie bei Shia Imposter ein. App-Sprache, Ton und Schwierigkeitsfilter sind vor und während des Spiels einstellbar. Bei `published` verwendet die App gültige, aktive Rätsel aus dem Supabase-Katalog, sofern welche in der App-Sprache vorhanden sind. `supabase/crossword_seed.sql` enthält die 24 eingebauten Rätsel für den Import. `supabase/crossword_publish.sql` enthält die separate Freigabe.
 - Fünf schnelle Tipps auf das Logo der Spieleübersicht öffnen `/admin` direkt. Das Dashboard speichert bearbeitete Imposter-Kategorien und Hangmann- oder Kreuzworträtsel-Sprachen lokal im Browser oder auf dem Gerät. Die Spiele verwenden für übrige Listen den vorhandenen öffentlichen Katalog oder die eingebauten Startinhalte.
-- Der GitHub-Actions-Workflow für Pages startet beim Push auf `main`. Die einmalige Aktivierung von GitHub Actions als Pages-Quelle und die Supabase-Variablen sind in der README beschrieben.
+- Der GitHub-Actions-Workflow für Pages startet beim Push auf `main`. Der Push von `12266d6` wurde erfolgreich veröffentlicht. Der lokal korrigierte Workflow übernimmt die öffentliche Supabase-Konfiguration aus GitHub-Secrets oder Repository-Variablen.
 - Am 29.12.2026 war `37b670b` („kreuzworträsel“) der sichtbare Commit. Weitere Einstellungsänderungen und der erweiterte Rätselkatalog lagen im Arbeitsverzeichnis.
 
 ## Nachvollziehbare bisherige Entwicklung
@@ -168,6 +168,18 @@ Create one new original transparent game logo for the third title in this exact 
 - Bearbeitet von Codex (OpenAI, GPT-6).
 - Fünf Tipps auf das Logo öffnen den Editor direkt. Speichern verwendet die lokale App- oder Browserablage, getrennt nach Imposter-Kategorie und Sprache der beiden anderen Spiele. Die drei Spiele laden gespeicherte Inhalte beim Öffnen. Die noch ausstehende Admin-Migration und die Anmeldung wurden aus dem Arbeitsverzeichnis entfernt.
 - Lint, TypeScript und die Expo-Exporte für Web, iOS und Android waren erfolgreich. Komponententests prüften den Logo-Einstieg, die Bearbeitung und das erneute Laden für alle drei Spiele, inaktive Inhalte, isolierte Sprachlisten und öffentliche Supabase-Lesezugriffe.
+
+### 30.12.2026 – Freigabe der Spiele geprüft
+
+- Codex (OpenAI, GPT-6) hat die Freigabe für Hangmann und Kreuzworträtsel anhand des Supabase-Katalogs und der Spielrouten nachvollzogen. Beide Spiele werden bei `published` in der öffentlichen App spielbar. Quizduell hat nur eine Platzhalter-Kachel. Der Schalter im Admin-Editor gilt für einzelne Inhalte im aktuellen Browser oder auf dem Gerät.
+- Lint und TypeScript waren erfolgreich. Der Status im verbundenen Supabase-Projekt wurde weder abgefragt noch geändert.
+
+### 31.12.2026 – Supabase-Konfiguration für den Pages-Build korrigiert
+
+- **Bearbeitung:** Codex (OpenAI, GPT-6).
+- **Ergebnis:** Der GitHub-Workflow liest `EXPO_PUBLIC_SUPABASE_URL` und `EXPO_PUBLIC_SUPABASE_KEY` zuerst aus Repository-Secrets und ersatzweise aus Variablen. Er prüft vor dem Webexport den Schlüsseltyp und meldet fehlende Werte im Build-Protokoll. Die README beschreibt beide Konfigurationswege.
+- **Prüfung:** Der veröffentlichte Pages-Build enthielt keine Supabase-Projekt-URL. Die öffentliche REST-Abfrage am verbundenen Supabase-Projekt lieferte `published` für Hangmann und Kreuzworträtsel. Workflow-Prüfung, Lint, TypeScript und lokaler Webexport mit eingebetteter Supabase-Konfiguration waren erfolgreich.
+- **Offen:** Der nächste Push auf `main` muss die korrigierte Workflow-Datei enthalten, damit GitHub den Fix veröffentlicht.
 
 ## Vorlage für weitere Einträge
 
