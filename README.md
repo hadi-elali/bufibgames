@@ -22,7 +22,7 @@ npx expo serve
 
 Im Repository unter **Settings → Pages → Build and deployment → Source** einmal **GitHub Actions** auswählen. Danach startet jeder Push auf `main` den Webexport und veröffentlicht ihn nach erfolgreichem Build auf [GitHub Pages](https://hadi-elali.github.io/shia-imposter/). Unter **Actions → Deploy website to GitHub Pages** steht der Status. Dort lässt sich der Workflow bei Bedarf auch über **Run workflow** für `main` starten.
 
-Für die Supabase-Anbindung unter **Settings → Secrets and variables → Actions → Variables** die Repository-Variablen `EXPO_PUBLIC_SUPABASE_URL` und `EXPO_PUBLIC_SUPABASE_KEY` mit der Projekt-URL und dem öffentlichen Publishable Key aus der lokalen `.env` anlegen. Expo übernimmt beide Werte beim nächsten Webexport.
+Für die Supabase-Anbindung unter **Settings → Secrets and variables → Actions** `EXPO_PUBLIC_SUPABASE_URL` und `EXPO_PUBLIC_SUPABASE_KEY` als **Repository secrets** oder **Repository variables** anlegen. Der Workflow verwendet vorhandene Secrets zuerst. Trage die Projekt-URL und den öffentlichen Publishable Key aus der lokalen `.env` ein. Die Werte werden beim Webexport in die Website eingebaut. Wenn du sie auf GitHub änderst, starte den Workflow erneut oder pushe den nächsten Commit auf `main`.
 
 ## Hangmann - Shia Edition
 
