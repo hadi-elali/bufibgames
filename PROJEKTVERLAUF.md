@@ -2,12 +2,13 @@
 
 Diese Datei ist das gemeinsame, fortlaufende Arbeitsprotokoll für alle LLMs an diesem Projekt. Vor jeder Aufgabe lesen und nach jeder Aufgabe einen neuen Eintrag ergänzen. Den aktuellen Stand bei Bedarf aktualisieren, frühere Einträge erhalten und keine Zugangsdaten eintragen. Angaben zu früheren Arbeiten beruhen auf dem sichtbaren Repository; unbekannte Details nicht erfinden.
 
-## Aktueller Stand (31.12.2026)
+## Aktueller Stand (01.01.2027)
 
 - **Projekt:** „Imposter – Shia Edition“, ein Spiel für 3 bis 16 Personen auf einem gemeinsamen Gerät. Das Repository liegt im Ordner `shia-imposter`; daneben liegt eine eigenständige HTML-Datei.
 - Die App verwendet Expo SDK 58, React Native, TypeScript und Expo Router. Die Spielrouten liegen unter `src/app/games/`, die Spiellogik in `src/game/` und `src/games/`.
 - Shia Imposter enthält Rollenverteilung, Hinweisrunden, Abstimmung und Timer. Hangmann - Shia Edition bietet vor und während der Runde ein Zahnrad für App-Sprache, Ton, Schwierigkeitsstufe und drei bis zehn erlaubte Fehler. Oberfläche, Wörter und Buchstabentasten folgen der App-Sprache. Ein Sprachwechsel während des Spiels startet eine neue Runde. Die Regeln sind vor und während der Runde abrufbar. Auf der Startansicht lassen sich Ton, Schwierigkeitsstufe und Fehlerlimit auch direkt einstellen. Das Fehlerlimit liegt standardmäßig bei sechs Perlen.
-- Shia Imposter, Hangmann und Kreuzworträtsel haben Spielrouten. Quizduell ist ein Platzhalter. Kachel und direkter Aufruf von Hangmann und Kreuzworträtsel richten sich nach `public.games`. Der Expo-Entwicklungsmodus ermöglicht eine lokale Vorschau bei `coming_soon`.
+- Shia Imposter, Hangmann und Kreuzworträtsel haben Spielrouten. Kachel und direkter Aufruf von Hangmann, Kreuzworträtsel und SHIA QUIZ by BufiB richten sich nach `public.games`. Der Expo-Entwicklungsmodus ermöglicht eine lokale Vorschau bei `coming_soon`.
+- SHIA QUIZ by BufiB ist unter `/games/quizduell` als V4-Online-Duell in App und Web integriert. Die isolierte lokale Supabase-Instanz lädt 72 reguläre und 32 goldene Karten aus dem nachgereichten deutschen V4-Export. Die App kennzeichnet den gesamten Bestand und die historischen Quellenangaben als ungeprüft. Menüs und Bedienung unterstützen Deutsch, Englisch, Arabisch und Farsi.
 - Die Shia-Imposter-Kachel und das Titelbild im Spiel verwenden `assets/images/shia-imposter-title-image.png`.
 - Hangmann zeigt `assets/images/hangman-logo.png` auf der Kachel und vor dem Rundenstart. `assets/game/tasbih-background.jpg` dient als Spielhintergrund.
 - Shia Imposter und Hangmann können Supabase-Wortlisten laden und greifen bei fehlenden Listen auf eingebaute Wörter zurück. Hangmann liest bei `published` aktive Einträge auf Deutsch, Englisch, Arabisch oder Farsi. Schwierigkeitsstufe und Fehlerlimit gelten ab der nächsten Runde. Konfiguration erfolgt über lokale Umgebungsvariablen.
@@ -260,3 +261,39 @@ Create one original game logo for this same family of games, for the game about 
 - Bearbeitet von Codex (OpenAI, GPT-6).
 - Der bisherige Metro-Prozess auf Port 8081 lief mit Node.js 23.3.0. Die installierte Expo-Version schließt diese Node-Version aus. Metro wurde mit Node.js 24.19.0, leerem Bundler-Cache und aktivierter Dateiüberwachung neu gestartet. Die README beschreibt die Node-Version und den Neustart bei einem Modulfehler.
 - Lint und TypeScript waren erfolgreich. In einer separaten Chrome-Sitzung wurden die Spieleübersicht, der Aufruf von Memory, Versregen und Erklär’s! aus der Übersicht sowie ein erneutes Laden mit umgangenem Browsercache geprüft. Alle angeforderten Metro-Bundles antworteten mit HTTP 200. Der gemeldete Fehler ließ sich in dieser Sitzung nicht reproduzieren.
+
+### 31.12.2026 – Lokale Projektports freigegeben
+
+- Bearbeitet von Codex (OpenAI, GPT-6).
+- Auf Wunsch wurden Metro auf Port 8081, der lokale Python-Server auf Port 8396 und die Chrome-Testsitzung auf Port 9346 beendet. Die anschließende Listener-Prüfung bestätigte, dass diese Ports und der angebotene Ausweichport 8082 frei waren. Lint und TypeScript waren erfolgreich.
+
+### 01.01.2027 – SHIA-QUIZ-Unterlagen für einen Codex-Prompt zusammengefasst
+
+- **Bearbeitung:** Codex (OpenAI, GPT-6).
+- **Ergebnis:** Die vorliegenden Quiz-Unterlagen hinsichtlich V4-Duellregeln, geplanten V5-Erweiterungen, Fragenbestand und offenen Entscheidungen für einen Kontextprompt ausgewertet. Das übergebene Verzeichnis enthält nicht die in der Dokumentation referenzierten nummerierten Ordner mit Quellcode und Fragenexporten.
+- **Prüfung:** Markdown-Unterlagen, Einstieg, ausgewählte Seiten der Gesamtdokumentation und Blattnamen der Entwicklungsübersicht geprüft. `npm run lint` und `./node_modules/.bin/tsc --noEmit` waren erfolgreich; Lint meldete experimentelle Node-Modulwarnungen.
+
+### 01.01.2027 – Zentralen SHIA-QUIZ-Kontext erstellt
+
+- **Bearbeitung:** Codex (OpenAI, GPT-6).
+- **Ergebnis:** `assets/shia-quiz/CODEX_GESAMTKONTEXT.md` bündelt den Duellablauf, den V5-Plan, die redaktionellen Qualitätsvorgaben, technische Leitlinien, Zukunftsideen und offene Entscheidungen für spätere Aufträge. Der neu hinzugefügte Gesamtleitfaden ist bytegleich mit dem vorhandenen `Leitfaden.md`; die übrigen Originaldateien blieben erhalten.
+- **Prüfung:** Leitfäden und ausgewählte zusätzliche PDF-Kapitel mit der Zusammenfassung abgeglichen. `npm run lint` und `./node_modules/.bin/tsc --noEmit` waren erfolgreich; Lint meldete experimentelle Node-Modulwarnungen.
+- **Offen:** Der vollständige Fragenexport und die in der Übergabe referenzierten nummerierten Ordner liegen im vorhandenen Quiz-Ordner nicht vor. Die neue Datei fasst die Unterlagen zusammen und ersetzt sie für Detailprüfungen nicht.
+
+### 01.01.2027 – Design und App-Anbindung im SHIA-QUIZ-Kontext ergänzt
+
+- **Bearbeitung:** Codex (OpenAI, GPT-6).
+- **Ergebnis:** `assets/shia-quiz/CODEX_GESAMTKONTEXT.md` um die Designvorgaben, vorhandene Q14-, Bild- und Studienressourcen sowie die Einbindung in die bestehende Expo-/React-Native-App mit Supabase ergänzt. Die dokumentierten historischen Quizfarben und die tatsächliche Palette und Typografie der App sind getrennt eingeordnet.
+- **Prüfung:** Designleitfaden, Ressourcendateien, ausgewählte Grafiken und Studienskripte sowie aktuelle Projektdateien für Katalog, UI, Palette, Navigation und Supabase gelesen. `npm run lint` und `./node_modules/.bin/tsc --noEmit` liefen erfolgreich; Lint meldete experimentelle Node-Modulwarnungen.
+- **Offen:** Nutzungsrechte und Auswahl der tatsächlich verwendeten Gestaltung sowie die nicht im Designordner vorhandenen historischen WebP- und DM-Sans-Dateien vor einer etwaigen Verwendung klären.
+
+
+### 01.01.2027 – SHIA QUIZ by BufiB als V4-Duell integriert
+
+- **Bearbeitung** durch Codex (OpenAI, GPT-6).
+- **Ergebnis** ist ein privates Online-Duell mit eingeladenen Gastsitzungen, sechs Tieravataren, alternierender Themenwahl, vier regulären Themenrunden und Finale. Die goldene Frage verweist auf eine Erklärung aus den ersten zwölf Karten. Dazu kommen persönliche Zeitmessung, Auflösung und Erklärung, Bereitschaft zwischen Runden, Zwischenstand, Ergebnisvergleich, Rückblick und beidseitige Revanche. Ein Raum gilt 24 Stunden ab Anlage oder letzter Spielaktion. Beim Fortsetzen derselben Gastsitzung bleiben Position und Frist erhalten.
+- **Integration.** Die Route und die Kachel verwenden das bereitgestellte Q14-Motiv, die Quizfarben und die bestehenden App-Komponenten für Ton und Sprache. Menüs liegen in vier Sprachen vor. Die deutsche Fragensprache ist pro Duell fest. Die GitHub-Pages-Webversion verwendet dieselbe Expo-Route.
+- **Daten und Zugriff.** Die Migration `20270101000000_create_shia_quiz.sql` legt private Tabellen für Inhalte, Fassungen, Quellen, Prüfprotokoll und Partien an. Supabase serialisiert Aktionen je Raum und prüft Mitgliedschaft, Fristen, Antworten, Wertung und Übergänge. Das Duell speichert die konkreten Kartenfassungen und ihre Optionen. Die Lösung wird nach der eigenen Auflösung sichtbar. Konkrete Gegenantworten erscheinen im gemeinsamen Rückblick. Die Auswahl der Revanche bevorzugt Karten außerhalb der unmittelbar vorherigen Partie.
+- **Testbestand.** Die nachgereichten Fassungen `V4_Fragen_104.csv` und `V4_Fragen_104.json` stimmen überein. Alle Karten ließen sich den 59 Angaben in `V4_Quellenverweise.csv` zuordnen. Die lokale Fixture übernimmt die historischen Angaben und enthält keine fachlichen Freigaben. `V5_SQL_Objekte.csv` wurde als Objektverzeichnis gelesen.
+- **Prüfung.** `npx expo lint`, `npx tsc --noEmit` und Expo-Exporte für Web, iOS und Android waren erfolgreich. Zwei vollständige API-Duelle deckten einen 16:16-Gleichstand, ein entschiedenes Ergebnis, falsche und verspätete Antworten, wiederholte und gleichzeitige Aufrufe, getrennte Spieleransichten, Fortsetzen und Revanche ab. Ein rückrollbarer PostgreSQL-Test prüfte Katalogwechsel, zu wenig spielbare Fragen, Raumablauf und die Freigabesperre. In zwei getrennten Chrome-Sitzungen bei 390 und 1100 Pixeln lief ein Duell von der Kachel und dem Einladungslink über Neuladen während der Frage bis zu Ergebnis, Rückblick und Revanche. Alle vier Menüsprachen und RTL für Arabisch und Farsi wurden im Browser geprüft. Native Geräte wurden im Rahmen dieser Aufgabe nicht interaktiv geprüft.
+- **Offen.** Für eine Freigabe fehlen fachliche und rechtliche Prüfung von Fragen, Quellen und verwendetem Motiv, freigegebene Sprachfassungen sowie die Betriebsentscheidungen zu Gastanmeldung, zusätzlichem Missbrauchsschutz, Löschung abgelaufener Räume und Sicherung. V5-Joker und Redaktionsworkflow bleiben Planung. Die Testanleitung steht in der README. Die Ausführungen liefen ausschließlich lokal.

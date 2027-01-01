@@ -121,6 +121,7 @@ export default function GamesScreen() {
   const statuses = {
     hangman: useGameStatus('hangman'),
     crossword: useGameStatus('crossword'),
+    quizduell: useGameStatus('quizduell'),
   };
   const columns = gridWidth >= 864 ? 3 : gridWidth >= 580 ? 2 : 1;
   const cardWidth = Math.floor((gridWidth - (columns - 1) * gridGap) / columns);
@@ -168,7 +169,8 @@ export default function GamesScreen() {
           <Text accessibilityRole="header" aria-level={1} style={[styles.heading, rtl && styles.rtlText]}>{t('games')}</Text>
           <View style={styles.games} onLayout={event => setGridWidth(event.nativeEvent.layout.width)}>
             {games.map(game => {
-              const status = game.id === 'hangman' || game.id === 'crossword' ? statuses[game.id] : undefined;
+              const status = game.id === 'hangman' || game.id === 'crossword' || game.id === 'quizduell'
+                ? statuses[game.id] : undefined;
               if (status === 'hidden') return null;
               return <GameCard key={game.id} game={game} width={cardWidth} available={!status || canPlayGame(status)} />;
             })}

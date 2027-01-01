@@ -1,0 +1,168 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="titre info">
+<title id="titre">Shia Quiz by BufiB · Q</title>
+<desc id="info">Vierzehn einzeln ansteuerbare Segmente für vierzehn Fragen. Eine goldene Kuppel mit roter Fahne bildet die Mitte.</desc>
+<defs>
+ <radialGradient id="navy" cx=".40" cy=".35" r=".75">
+  <stop stop-color="#103154"/><stop offset=".58" stop-color="#061c39"/><stop offset="1" stop-color="#031127"/>
+ </radialGradient>
+ <linearGradient id="brass" gradientUnits="userSpaceOnUse" x1="140" y1="170" x2="870" y2="914">
+  <stop stop-color="#ffbf35"/><stop offset=".15" stop-color="#fff3a1"/><stop offset=".38" stop-color="#ef9706"/><stop offset=".55" stop-color="#ffdb58"/><stop offset=".72" stop-color="#df8200"/><stop offset=".90" stop-color="#ffc62d"/><stop offset="1" stop-color="#ffdb62"/>
+ </linearGradient>
+ <linearGradient id="jade" gradientUnits="userSpaceOnUse" x1="426" y1="82" x2="570" y2="927">
+  <stop stop-color="#30fce9"/><stop offset=".25" stop-color="#0debd8"/><stop offset=".60" stop-color="#04d7b6"/><stop offset=".85" stop-color="#00bd96"/><stop offset="1" stop-color="#03aa88"/>
+ </linearGradient>
+ <linearGradient id="lip" gradientUnits="userSpaceOnUse" x1="420" y1="82" x2="562" y2="933">
+  <stop stop-color="#adfff8"/><stop offset=".44" stop-color="#43f6da"/><stop offset="1" stop-color="#15e0b0"/>
+ </linearGradient>
+ <linearGradient id="metal">
+  <stop stop-color="#bf5b02"/><stop offset=".17" stop-color="#f9a308"/><stop offset=".32" stop-color="#ffde47"/><stop offset=".42" stop-color="#fff299"/><stop offset=".59" stop-color="#ffbe13"/><stop offset=".84" stop-color="#e98a02"/><stop offset="1" stop-color="#a44a06"/>
+ </linearGradient>
+ <linearGradient id="sun" x1=".36" x2=".62" y1="0" y2="1">
+  <stop stop-color="#fffbc2"/><stop offset=".27" stop-color="#ffe563"/><stop offset=".6" stop-color="#ffc51d"/><stop offset="1" stop-color="#e88805"/>
+ </linearGradient>
+ <linearGradient id="red" x1=".25" y1=".10" x2=".70" y2=".90">
+  <stop stop-color="#ff7473"/><stop offset=".28" stop-color="#ff3841"/><stop offset=".68" stop-color="#f80b27"/><stop offset="1" stop-color="#c80424"/>
+ </linearGradient>
+ <radialGradient id="cap" cx=".34" cy=".24" r=".77"><stop stop-color="#ffffca"/><stop offset=".50" stop-color="#ffc924"/><stop offset="1" stop-color="#dc7800"/></radialGradient>
+ <clipPath id="bulb"><path d="M494 391 C470 428 245 465 316 610 Q494 579 672 610 C743 465 518 428 494 391Z"/></clipPath>
+</defs>
+<rect width="1024" height="1024" fill="url(#navy)"/>
+<path id="gold-edge" d="M825.59 749.4 L961 923 H713.25 L672.8 871.14 A421 421 0 1 1 825.59 749.4 Z" fill="#041731" stroke="url(#brass)" stroke-width="14" stroke-linejoin="round"/>
+<g id="fragen">
+ <g id="frage-01">
+  <path fill="url(#jade)" d="M500.88 239.09 L505.01 88.15 A402 402 0 0 1 658.43 123.17 L596.67 260.96 A251 251 0 0 0 500.88 239.09 Z"/>
+  <path fill="#004e51" opacity=".32" d="M505.01 88.15 A402 402 0 0 1 658.43 123.17 L653.93 133.21 A391 391 0 0 0 504.71 99.15Z"/>
+  <path fill="url(#lip)" d="M500.88 239.09 A251 251 0 0 1 596.67 260.96 L599.12 255.48 A257 257 0 0 0 501.04 233.1Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M505.01 88.15 L510.69 88.35 L505.3 233.25 L500.88 239.09Z"/>
+ </g>
+ <g id="frage-02">
+  <path fill="url(#jade)" d="M609.06 266.93 L678.28 132.73 A402 402 0 0 1 801.31 230.84 L685.88 328.19 A251 251 0 0 0 609.06 266.93 Z"/>
+  <path fill="#004e51" opacity=".32" d="M678.28 132.73 A402 402 0 0 1 801.31 230.84 L792.9 237.93 A391 391 0 0 0 673.24 142.5Z"/>
+  <path fill="url(#lip)" d="M609.06 266.93 A251 251 0 0 1 685.88 328.19 L690.47 324.32 A257 257 0 0 0 611.81 261.59Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M678.28 132.73 L683.31 135.37 L615.58 263.58 L609.06 266.93Z"/>
+ </g>
+ <g id="frage-03">
+  <path fill="url(#jade)" d="M694.45 338.94 L815.05 248.06 A402 402 0 0 1 883.32 389.84 L737.08 427.46 A251 251 0 0 0 694.45 338.94 Z"/>
+  <path fill="#004e51" opacity=".32" d="M815.05 248.06 A402 402 0 0 1 883.32 389.84 L872.67 392.58 A391 391 0 0 0 806.26 254.68Z"/>
+  <path fill="url(#lip)" d="M694.45 338.94 A251 251 0 0 1 737.08 427.46 L742.9 425.97 A257 257 0 0 0 699.25 335.33Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M815.05 248.06 L818.43 252.63 L701.78 338.75 L694.45 338.94Z"/>
+ </g>
+ <g id="frage-04">
+  <path fill="url(#jade)" d="M740.15 440.87 L888.22 411.32 A402 402 0 0 1 888.22 568.68 L740.15 539.13 A251 251 0 0 0 740.15 440.87 Z"/>
+  <path fill="#004e51" opacity=".32" d="M888.22 411.32 A402 402 0 0 1 888.22 568.68 L877.44 566.53 A391 391 0 0 0 877.44 413.47Z"/>
+  <path fill="url(#lip)" d="M740.15 440.87 A251 251 0 0 1 740.15 539.13 L746.03 540.3 A257 257 0 0 0 746.03 439.7Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M888.22 411.32 L889.3 416.9 L746.83 443.88 L740.15 440.87Z"/>
+ </g>
+ <g id="frage-05">
+  <path fill="url(#jade)" d="M737.08 552.54 L883.32 590.16 A402 402 0 0 1 815.05 731.94 L694.45 641.06 A251 251 0 0 0 737.08 552.54 Z"/>
+  <path fill="#004e51" opacity=".32" d="M883.32 590.16 A402 402 0 0 1 815.05 731.94 L806.26 725.32 A391 391 0 0 0 872.67 587.42Z"/>
+  <path fill="url(#lip)" d="M737.08 552.54 A251 251 0 0 1 694.45 641.06 L699.25 644.67 A257 257 0 0 0 742.9 554.03Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M883.32 590.16 L881.87 595.65 L741.8 558.15 L737.08 552.54Z"/>
+ </g>
+ <g id="frage-06">
+  <path fill="url(#jade)" d="M685.88 651.81 L801.31 749.16 L920.52 902 H720.97 L678.28 847.27 L609.06 713.07 A251 251 0 0 0 685.88 651.81 Z"/>
+  <path fill="#004e51" opacity=".32" d="M678.28 847.27 L720.97 902H920.52L911.94 891H726.32L672.9 836.8Z"/>
+  <path fill="url(#lip)" d="M685.88 651.81 A251 251 0 0 1 609.06 713.07 L611.81 718.41 A257 257 0 0 0 690.47 655.68Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M801.31 749.16 L797.62 753.48 L687.69 658.92 L685.88 651.81Z"/>
+ </g>
+ <g id="frage-07">
+  <path fill="url(#jade)" d="M596.67 719.04 L658.43 856.83 A402 402 0 0 1 505.01 891.85 L500.88 740.91 A251 251 0 0 0 596.67 719.04 Z"/>
+  <path fill="#004e51" opacity=".32" d="M658.43 856.83 A402 402 0 0 1 505.01 891.85 L504.71 880.85 A391 391 0 0 0 653.93 846.79Z"/>
+  <path fill="url(#lip)" d="M596.67 719.04 A251 251 0 0 1 500.88 740.91 L501.04 746.9 A257 257 0 0 0 599.12 724.52Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M658.43 856.83 L653.23 859.12 L595.22 726.23 L596.67 719.04Z"/>
+ </g>
+ <g id="frage-08">
+  <path fill="url(#jade)" d="M487.12 740.91 L482.99 891.85 A402 402 0 0 1 329.57 856.83 L391.33 719.04 A251 251 0 0 0 487.12 740.91 Z"/>
+  <path fill="#004e51" opacity=".32" d="M482.99 891.85 A402 402 0 0 1 329.57 856.83 L334.07 846.79 A391 391 0 0 0 483.29 880.85Z"/>
+  <path fill="url(#lip)" d="M487.12 740.91 A251 251 0 0 1 391.33 719.04 L388.88 724.52 A257 257 0 0 0 486.96 746.9Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M482.99 891.85 L477.31 891.65 L482.7 746.75 L487.12 740.91Z"/>
+ </g>
+ <g id="frage-09">
+  <path fill="url(#jade)" d="M378.94 713.07 L309.72 847.27 A402 402 0 0 1 186.69 749.16 L302.12 651.81 A251 251 0 0 0 378.94 713.07 Z"/>
+  <path fill="#004e51" opacity=".32" d="M309.72 847.27 A402 402 0 0 1 186.69 749.16 L195.1 742.07 A391 391 0 0 0 314.76 837.5Z"/>
+  <path fill="url(#lip)" d="M378.94 713.07 A251 251 0 0 1 302.12 651.81 L297.53 655.68 A257 257 0 0 0 376.19 718.41Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M309.72 847.27 L304.69 844.63 L372.42 716.42 L378.94 713.07Z"/>
+ </g>
+ <g id="frage-10">
+  <path fill="url(#jade)" d="M293.55 641.06 L172.95 731.94 A402 402 0 0 1 104.68 590.16 L250.92 552.54 A251 251 0 0 0 293.55 641.06 Z"/>
+  <path fill="#004e51" opacity=".32" d="M172.95 731.94 A402 402 0 0 1 104.68 590.16 L115.33 587.42 A391 391 0 0 0 181.74 725.32Z"/>
+  <path fill="url(#lip)" d="M293.55 641.06 A251 251 0 0 1 250.92 552.54 L245.1 554.03 A257 257 0 0 0 288.75 644.67Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M172.95 731.94 L169.57 727.37 L286.22 641.25 L293.55 641.06Z"/>
+ </g>
+ <g id="frage-11">
+  <path fill="url(#jade)" d="M247.85 539.13 L99.78 568.68 A402 402 0 0 1 99.78 411.32 L247.85 440.87 A251 251 0 0 0 247.85 539.13 Z"/>
+  <path fill="#004e51" opacity=".32" d="M99.78 568.68 A402 402 0 0 1 99.78 411.32 L110.56 413.47 A391 391 0 0 0 110.56 566.53Z"/>
+  <path fill="url(#lip)" d="M247.85 539.13 A251 251 0 0 1 247.85 440.87 L241.97 439.7 A257 257 0 0 0 241.97 540.3Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M99.78 568.68 L98.7 563.1 L241.17 536.12 L247.85 539.13Z"/>
+ </g>
+ <g id="frage-12">
+  <path fill="url(#jade)" d="M250.92 427.46 L104.68 389.84 A402 402 0 0 1 172.95 248.06 L293.55 338.94 A251 251 0 0 0 250.92 427.46 Z"/>
+  <path fill="#004e51" opacity=".32" d="M104.68 389.84 A402 402 0 0 1 172.95 248.06 L181.74 254.68 A391 391 0 0 0 115.33 392.58Z"/>
+  <path fill="url(#lip)" d="M250.92 427.46 A251 251 0 0 1 293.55 338.94 L288.75 335.33 A257 257 0 0 0 245.1 425.97Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M104.68 389.84 L106.13 384.35 L246.2 421.85 L250.92 427.46Z"/>
+ </g>
+ <g id="frage-13">
+  <path fill="url(#jade)" d="M302.12 328.19 L186.69 230.84 A402 402 0 0 1 309.72 132.73 L378.94 266.93 A251 251 0 0 0 302.12 328.19 Z"/>
+  <path fill="#004e51" opacity=".32" d="M186.69 230.84 A402 402 0 0 1 309.72 132.73 L314.76 142.5 A391 391 0 0 0 195.1 237.93Z"/>
+  <path fill="url(#lip)" d="M302.12 328.19 A251 251 0 0 1 378.94 266.93 L376.19 261.59 A257 257 0 0 0 297.53 324.32Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M186.69 230.84 L190.38 226.52 L300.31 321.08 L302.12 328.19Z"/>
+ </g>
+ <g id="frage-14">
+  <path fill="url(#jade)" d="M391.33 260.96 L329.57 123.17 A402 402 0 0 1 482.99 88.15 L487.12 239.09 A251 251 0 0 0 391.33 260.96 Z"/>
+  <path fill="#004e51" opacity=".32" d="M329.57 123.17 A402 402 0 0 1 482.99 88.15 L483.29 99.15 A391 391 0 0 0 334.07 133.21Z"/>
+  <path fill="url(#lip)" d="M391.33 260.96 A251 251 0 0 1 487.12 239.09 L486.96 233.1 A257 257 0 0 0 388.88 255.48Z"/>
+  <path fill="url(#lip)" opacity=".72" d="M329.57 123.17 L334.77 120.88 L392.78 253.77 L391.33 260.96Z"/>
+ </g>
+</g>
+<g id="kuppel">
+ <path fill="url(#red)" d="M493 297 C544 267 579 351 657 319 C625 400 553 333 493 359Z"/>
+ <path fill="#ff7b5c" d="M494 297 C544 267 579 351 657 319 C608 359 543 292 495 309Z"/>
+ <path fill="#bc0324" d="M499 345 C546 325 596 380 639 345 C608 386 554 332 499 357Z"/>
+ <path fill="url(#metal)" d="M487 284H501V395H487Z"/>
+ <path fill="#fff49c" d="M494 256L477 288 494 300Z"/>
+ <path fill="#ffba0a" d="M494 256L511 288 494 300Z"/>
+ <circle fill="url(#cap)" cx="494" cy="369" r="13"/>
+ <circle fill="url(#cap)" cx="494" cy="392" r="18"/>
+ <g clip-path="url(#bulb)">
+  <rect x="275" y="390" width="440" height="227" fill="url(#sun)"/>
+  <path d="M494 392Q436 438 320 487L380 511Z" fill="#fff1a0"/>
+  <path d="M494 392L380 511 452 482Z" fill="#ffe266"/>
+  <path d="M494 392L452 482 529 477Z" fill="#fffbc4"/>
+  <path d="M494 392L529 477 603 500Z" fill="#ffce2d"/>
+  <path d="M494 392L603 500 692 507Z" fill="#ffbb0d"/>
+  <path d="M280 485L380 511 329 553 272 554Z" fill="#ffb309"/>
+  <path d="M380 511L452 482 415 552Z" fill="#fffaac"/>
+  <path d="M452 482L529 477 513 535Z" fill="#ffdd4f"/>
+  <path d="M415 552L513 535 452 482Z" fill="#ffe975"/>
+  <path d="M513 535L529 477 603 500Z" fill="#ffb80c"/>
+  <path d="M513 535L630 555 603 500Z" fill="#f3a00b"/>
+  <path d="M630 555L692 507 603 500Z" fill="#ed9004"/>
+  <path d="M630 555L696 548 692 507Z" fill="#d97809"/>
+  <path d="M296 549L329 553 366 609H295Z" fill="#d67402"/>
+  <path d="M329 553L380 511 415 552Z" fill="#ffcf24"/>
+  <path d="M329 553L415 552 366 609Z" fill="#f49900"/>
+  <path d="M415 552L513 535 487 605Z" fill="#ffb200"/>
+  <path d="M513 535L630 555 567 604Z" fill="#e58a06"/>
+  <path d="M630 555L699 548 663 619Z" fill="#b95903"/>
+  <path d="M630 555L663 619 567 604Z" fill="#d67702"/>
+  <path d="M300 608 Q494 574 688 608" fill="none" stroke="#ffda4b" stroke-width="10"/>
+ </g>
+ <path d="M316 610 Q494 579 672 610L657 644 Q494 617 331 644Z" fill="url(#metal)"/>
+ <path d="M319 617 Q494 587 669 617" fill="none" stroke="#c66d07" stroke-width="6"/>
+ <path d="M330 641 Q494 615 658 641" fill="none" stroke="#ffbf15" stroke-width="6"/>
+</g>
+<!-- Für die Lernfrage lässt sich der Stern über opacity="1" einblenden. -->
+<g id="lernfrage" opacity="0">
+  <path fill="#fabc10" d="M494.00 633.00 L507.52 664.39 L541.55 667.55 L515.87 690.11 L523.39 723.45 L494.00 706.00 L464.61 723.45 L472.13 690.11 L446.45 667.55 L480.48 664.39 Z"/>
+  <path fill="#ffbf0a" d="M494 683 L494.00 633.00 507.52 664.39 Z"/>
+  <path fill="#ffde57" d="M494 683 L507.52 664.39 541.55 667.55 Z"/>
+  <path fill="#e58404" d="M494 683 L541.55 667.55 515.87 690.11 Z"/>
+  <path fill="#ffce21" d="M494 683 L515.87 690.11 523.39 723.45 Z"/>
+  <path fill="#d97d05" d="M494 683 L523.39 723.45 494.00 706.00 Z"/>
+  <path fill="#ffb10c" d="M494 683 L494.00 706.00 464.61 723.45 Z"/>
+  <path fill="#ffa607" d="M494 683 L464.61 723.45 472.13 690.11 Z"/>
+  <path fill="#ffe984" d="M494 683 L472.13 690.11 446.45 667.55 Z"/>
+  <path fill="#fff39b" d="M494 683 L446.45 667.55 480.48 664.39 Z"/>
+  <path fill="#fff5a4" d="M494 683 L480.48 664.39 494.00 633.00 Z"/>
+</g>
+</svg>

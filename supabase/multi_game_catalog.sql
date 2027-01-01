@@ -164,7 +164,7 @@ on conflict (code) do nothing;
 insert into public.games (id, status, sort_order, min_players, max_players) values
   ('shia-imposter', 'published', 10, 3, 16),
   ('hangman', 'coming_soon', 20, null, null),
-  ('quizduell', 'coming_soon', 30, null, null),
+  ('quizduell', 'coming_soon', 30, 2, 2),
   ('crossword', 'coming_soon', 40, null, null)
 on conflict (id) do nothing;
 
@@ -181,17 +181,17 @@ insert into public.game_translations (game_id, language_code, title, description
   ('hangman', 'en', 'Hangmann - Shia Edition', null),
   ('hangman', 'ar', 'Hangmann - Shia Edition', null),
   ('hangman', 'fa', 'Hangmann - Shia Edition', null),
-  ('quizduell', 'de', 'Quizduell', null),
-  ('quizduell', 'en', 'Quiz Duel', null),
-  ('quizduell', 'ar', 'تحدي الأسئلة', null),
-  ('quizduell', 'fa', 'مسابقهٔ دانستنی‌ها', null),
+  ('quizduell', 'de', 'SHIA QUIZ by BufiB', null),
+  ('quizduell', 'en', 'SHIA QUIZ by BufiB', null),
+  ('quizduell', 'ar', 'SHIA QUIZ by BufiB', null),
+  ('quizduell', 'fa', 'SHIA QUIZ by BufiB', null),
   ('crossword', 'de', 'Kreuzworträtsel', null),
   ('crossword', 'en', 'Crossword', null),
   ('crossword', 'ar', 'الكلمات المتقاطعة', null),
   ('crossword', 'fa', 'جدول کلمات متقاطع', null)
 on conflict (game_id, language_code) do update
 set title = excluded.title
-where game_translations.game_id = 'hangman'
+where game_translations.game_id in ('hangman', 'quizduell')
   and game_translations.title is distinct from excluded.title;
 
 insert into public.game_catalog_versions (game_id, revision, installation_id)

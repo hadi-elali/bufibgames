@@ -44,6 +44,33 @@ Im Expo-Entwicklungsmodus ist das Kreuzworträtsel über die Spieleübersicht od
 
 Für die Datenbank zuerst den Mehrspiele-Katalog aus `supabase/multi_game_catalog.sql` einrichten und dann `supabase/crossword_seed.sql` ausführen. Der Import ergänzt 24 Rätsel mit 188 Hinweisen. Bereits vorhandene Rätsel mit demselben Titel in derselben Sprache werden übersprungen. Für die öffentliche Freigabe dient `supabase/crossword_publish.sql`. Eigene Rätsel können in `public.crossword_puzzles` und `public.crossword_entries` gepflegt werden. Zeilen und Spalten beginnen bei 1. Bei arabischen und persischen Rätseln liegt Spalte 1 rechts. Die Begriffe müssen ein zusammenhängendes Gitter aus höchstens 15 Zeilen und 15 Spalten ergeben. Lösungen werden ohne Leerzeichen eingegeben. Die App verwendet aktive Rätsel für die gewählte Sprache und greift bei fehlenden oder ungültigen Rätseln auf die eingebauten zurück.
 
+## SHIA QUIZ by BufiB lokal testen
+
+Im Expo-Entwicklungsmodus läuft das V4-Duell über die Kachel in **bufib games** oder unter `/games/quizduell`. Es braucht zwei getrennte Gastsitzungen und eine Supabase-Instanz. Die Oberfläche unterstützt Deutsch, Englisch, Arabisch und Farsi. Beide Personen spielen mit derselben deutschen Fragenfassung. Der Testbestand enthält die 104 gelieferten historischen V4-Karten und deren ungeprüfte Quellenangaben.
+
+1. Docker starten. Mit installierter Supabase CLI im Projektordner `sh scripts/shia-quiz-local.sh start` ausführen. Das Skript richtet eine eigene lokale Instanz auf den Ports 55421 (API) und 55422 (Datenbank) ein. Es lädt die Quiz-Migration und den V4-Testbestand. `sh scripts/shia-quiz-local.sh status` zeigt die lokale URL und den öffentlichen Schlüssel.
+2. Expo mit Node.js 24 und der lokalen Konfiguration starten. Als Schlüssel den angezeigten **anon key** oder **Publishable Key** einsetzen.
+
+   ```sh
+   EXPO_NO_DOTENV=1 \
+     EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:55421 \
+     EXPO_PUBLIC_SUPABASE_KEY='<lokaler öffentlicher Schlüssel>' \
+     npm run web -- --localhost
+   ```
+
+3. In einem normalen Browserfenster einen Raum erstellen. In einem privaten Fenster oder einem zweiten Browser per Code oder Einladungslink beitreten. Nach dem Neuladen führt **Duell fortsetzen** zur letzten aktiven Partie derselben Gastsitzung zurück. Für zwei Geräte im gleichen Netz die LAN-IP des Entwicklungsrechners als Supabase-Host verwenden und Expo mit `--lan` starten. Beide Geräte müssen den Expo-Port und Port 55421 erreichen.
+
+Den API-Test mit `SHIA_QUIZ_LOCAL_KEY='<lokaler öffentlicher Schlüssel>' node scripts/test-shia-quiz.mjs` ausführen. Er spielt zwei vollständige Duelle und wartet einmal auf die tatsächliche Antwortfrist. Für den zusätzlichen Datenbanktest lässt sich das Skript in einer rückrollbaren Transaktion ausführen.
+
+```sh
+docker exec -i supabase_db_shia-quiz-local psql -U postgres -X -v ON_ERROR_STOP=1 \
+  < scripts/test-shia-quiz-catalog.sql
+```
+
+Die lokale Testinstanz lässt sich mit `sh scripts/shia-quiz-local.sh stop` anhalten. `sh scripts/shia-quiz-local.sh reset` setzt ihre Daten zurück und lädt den Testbestand erneut.
+
+Die veröffentlichte App verwendet den Katalogstatus von `quizduell`. Eine Freigabe erfordert einen geprüften Fragenbestand mit konkreten Quellen, eine Entscheidung zu Gastkonten und Missbrauchsschutz, eine Aufbewahrungsregel für abgelaufene Räume sowie geklärte Nutzungsrechte. Die Datei `supabase/fixtures/shia_quiz_v4.sql` aktiviert den lokalen Testmodus und gehört ausschließlich in Testinstanzen.
+
 ## Wortlisten über Supabase pflegen
 
 Die App startet mit den eingebauten Wortlisten. Um den vorhandenen Katalog aus Supabase zu laden, die Werte aus dem Dialog **Connect** in `.env` eintragen.

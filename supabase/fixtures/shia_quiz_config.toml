@@ -1,0 +1,22 @@
+project_id = "shia-quiz-local"
+
+[api]
+port = 55421
+
+[db]
+port = 55422
+shadow_port = 55420
+major_version = 15
+
+[db.seed]
+enabled = true
+sql_paths = ["./fixtures/shia_quiz_v4.sql"]
+
+[studio]
+port = 55423
+
+[inbucket]
+port = 55424
+
+[auth]
+enable_anonymous_sign_ins = true

@@ -1,0 +1,25 @@
+SHIA QUIZ by BufiB   /   Übergabe an die Entwicklung   /   31.12.2026
+
+1   ZIP vollständig in einen kurzen Pfad entpacken. Original behalten.
+2   Gesamtdokumentation.pdf öffnen. Die Seiten 3–9 erklären V4, ab
+    Seite 18 folgen V5 und die Redaktion, ab Seite 34 die Technik.
+    Auf Seite 46 steht die empfohlene Reihenfolge der Übernahme.
+3   Entwicklungsuebersicht.xlsx enthält fünf Blätter. Im Blatt
+    Arbeitspakete ist Spalte D der bearbeitbare Status.
+4   In README.md steht der Weg zu jedem Ordner. Checkliste.md hilft
+    beim Abgleich mit BufiB. Der vollständige bearbeitbare Text liegt
+    in 09_Technische_Architektur/Technische_Dokumentation.md.
+
+Zwei voneinander getrennte Arbeitsstände
+    04_Quellcode_Version_4/Shia_Quiz_V4       veröffentlichtes Spiel
+    11_Bisherige_Entwicklungspakete/P03/SHIA_QUIZ_P03
+                                              lokale Testredaktion
+
+Keine echten Spielstände, Kennwörter oder Zugriffsschlüssel enthalten.
+Bitte nur auf Kopien arbeiten. Vorhandene Aufträge und alte Freigaben
+sind historische Unterlagen. Keine Entwicklung oder Veröffentlichung
+wird durch diese Übergabe beauftragt.
+
+Die Rückholung realer Daten bleibt offen. Vor einer Umsetzung sind die
+offenen Nachweise in 16_Offene_Aufgaben/Fehlende_Bestandteile.md zu klären,
+soweit sie den jeweiligen Schritt betreffen.
