@@ -25,7 +25,7 @@ function getQuizClient() {
   return client;
 }
 
-type Command = 'choose' | 'open' | 'seen' | 'answer' | 'next' | 'ready' | 'recap' | 'rematch';
+type Command = 'choose' | 'open' | 'seen' | 'answer' | 'next' | 'ready' | 'recap' | 'rematch' | 'leave';
 type Action = Command | 'create' | 'join' | 'resume' | 'state';
 type Params = { p_room?: string; p_duel?: number; p_version?: number; p_value?: string; p_name?: string; p_avatar?: Avatar };
 type Result = { error?: QuizError | null; state?: Duel; serverNow?: string };
@@ -166,11 +166,12 @@ export function useDuel(enabled: boolean) {
     setOffline(false);
   };
 
+  const clearError = () => setErr(null);
   const enter = (form: Form) => sync(form.action, { p_name: form.name, p_avatar: form.avatar, p_value: form.value });
   const send = useCallback((action: Command, value?: string) => {
     const active = current.current?.state;
     if (!active) return;
     return sync(action, { p_room: active.room, p_duel: active.duel, p_version: active.version, p_value: value });
   }, [sync]);
-  return { duel, recap, canResume, err, offline, pending, enter, send, leave, resume: () => sync('resume') };
+  return { duel, recap, canResume, err, offline, pending, enter, send, leave, clearError, resume: () => sync('resume') };
 }

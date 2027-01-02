@@ -101,22 +101,31 @@ async function main() {
     let priorGoldenBase;
     for (let round = 1; round <= 5; round += 1) {
       if (round <= 4) {
-        const [view] = states;
+        const chooser = (round % 2 ? starters[match - 1] : 3 - starters[match - 1]) - 1;
+        const other = 1 - chooser;
+        const view = states[chooser];
         assert.equal(view.stage, 'choose');
-        assert.equal(view.chooser, round % 2 ? starters[match - 1] : 3 - starters[match - 1]);
+        assert.equal(view.chooser, chooser + 1);
         assert.equal(view.topics.length, 3);
         assert.equal(view.topics.some(topic => usedTopics.has(topic.id)), false);
         const topic = view.topics[0].id;
-        const chooser = view.chooser - 1;
-        const other = 1 - chooser;
         const nonChooser = await command(players[other], 'choose', states[other], topic);
-        assert.equal(nonChooser.stage, 'choose');
+        assert.equal(nonChooser.phase, 'board');
+        assert.equal(nonChooser.stage, round === 1 ? 'choose' : 'round');
         const invalidTopic = await command(players[chooser], 'choose', states[chooser], 'outside-offer');
         assert.equal(invalidTopic.stage, 'choose');
         const chosen = await Promise.all([0, 1].map(() => command(players[chooser], 'choose', states[chooser], topic)));
         assert(chosen.every(result => result.phase === 'start' && result.card === null));
         usedTopics.add(topic);
         states = await getBoth();
+        if (round === 2) {
+          assert.equal(states[other].phase, 'board');
+          assert.equal(states[other].position, 3);
+          assert.equal(states[other].boardAction, 'continue');
+          const noStart = await command(players[other], 'open', states[other]);
+          assert.equal(noStart.card, null);
+          states[other] = await command(players[other], 'ready', noStart, 'on');
+        }
       }
       assert(states.every(state => state.phase === 'start' && state.card === null));
       states = await Promise.all(players.map((player, index) => command(player, 'open', states[index])));
@@ -169,6 +178,8 @@ async function main() {
         const hidden = (await rpc(players[1], 'recap', { p_room: host.room })).state;
         question(hidden);
         assert.equal(hidden.otherScore.played, counts);
+        assert.equal(hidden.outcomes[position], undefined);
+        assert.equal(answer.outcomes[position].other, null);
 
         if (isTimeout) await delay(Math.max(0, Date.parse(seen[1].card.deadline) - Date.now() + 150));
         const choice = otherWrong ? wrong : option;
@@ -176,13 +187,32 @@ async function main() {
         assert.equal(response.card.outcome, isTimeout ? 'timeout' : otherWrong ? 'wrong' : 'correct');
         assert.equal(response.card.answer, isTimeout ? null : choice);
         assert.equal(response.otherScore.played, counts + 1);
+        assert.deepEqual(response.outcomes[position], { own: response.card.outcome, other: answer.card.outcome });
         if (position === 15) {
           priorGoldenBase = played.findIndex(previous => previous.Statistik_ID === fixture.Basis_ID) + 1;
           assert(priorGoldenBase >= 1 && priorGoldenBase <= 12);
           assert.equal(response.card.basePosition, priorGoldenBase);
         }
         seen = [answer, response];
-        states = await Promise.all(players.map((player, index) => command(player, 'next', seen[index])));
+        if (position === 3) {
+          const nextChooser = 2 - starters[match - 1];
+          const other = 1 - nextChooser;
+          let waiting = await command(players[nextChooser], 'next', seen[nextChooser]);
+          assert.equal(waiting.boardAction, 'wait');
+          waiting = await command(players[nextChooser], 'ready', waiting, 'on');
+          assert.equal(waiting.stage, 'round');
+          assert.equal(waiting.ready, true);
+          waiting = await command(players[nextChooser], 'ready', waiting, 'off');
+          assert.equal(waiting.ready, false);
+          await command(players[nextChooser], 'ready', waiting, 'on');
+          await command(players[other], 'next', seen[other]);
+          states = await getBoth();
+          assert.equal(states[nextChooser].stage, 'choose');
+          assert.equal(states[other].round, 1);
+          assert.equal(states[other].ready, false);
+        } else {
+          states = await Promise.all(players.map((player, index) => command(player, 'next', seen[index])));
+        }
         if (position === 14) {
           assert(states.every(state => state.phase === 'start' && state.card === null));
           states = await Promise.all(players.map((player, index) => command(player, 'open', states[index])));
@@ -192,15 +222,18 @@ async function main() {
         assert.deepEqual(difficulty, [1, 2, 3]);
         assert(played.slice(-3).some(base => questions.some(row => row.Basis_ID === base.Statistik_ID)));
         assert(states.every(state => state.phase === 'board' && state.card === null));
-        let waiting = await command(players[0], 'ready', states[0], 'on');
-        assert.equal(waiting.ready, true);
-        waiting = await command(players[0], 'ready', waiting, 'off');
-        assert.equal(waiting.ready, false);
-        const racing = await Promise.all([
-          command(players[0], 'ready', waiting, 'on'),
-          command(players[1], 'ready', states[1], 'on'),
-        ]);
-        assert(racing.some(state => state.round === round + 1));
+        if (round === 1) continue;
+        if (round === 4) {
+          states[0] = await command(players[0], 'ready', states[0], 'on');
+          assert.equal(states[0].phase, 'start');
+          const [, delayed] = await getBoth();
+          assert.equal(delayed.round, 4);
+          assert.equal(delayed.boardAction, 'finale');
+          states[1] = await command(players[1], 'ready', delayed, 'on');
+        } else {
+          const racing = await Promise.all(players.map((player, index) => command(player, 'ready', states[index], 'on')));
+          assert(racing.some(state => state.round === round + 1));
+        }
         states = await getBoth();
       }
     }
@@ -241,8 +274,28 @@ async function main() {
   const reopened = await rpc(alice.instance, 'join', { p_value: host.code });
   assert.equal(reopened.state.room, host.room);
   assert.equal((await rpc(alice.instance, 'resume')).state.room, host.room);
+  const closed = await command(alice.instance, 'leave', secondRoom.state);
+  assert.equal(closed.stage, 'closed');
+  assert.equal(closed.closedBy, 1);
+  assert.equal((await rpc(bob.instance, 'join', { ...join, p_value: closed.code, p_name: 'Guest' })).error, 'room');
+  assert.equal((await rpc(alice.instance, 'resume')).state.room, host.room);
 
-  console.log('Passed: two complete duels, 16-point draw, decisive result, timeout, hidden state, concurrent commands, resume, recap and rematch.');
+  const active = (await rpc(alice.instance, 'create', { ...create, p_value: String(Date.now()) })).state;
+  const secondGuest = (await rpc(bob.instance, 'join', { ...sameJoin, p_value: active.code })).state;
+  const first = secondGuest.chooser - 1;
+  const choosing = (await rpc(players[first], 'state', { p_room: active.room })).state;
+  await command(players[first], 'choose', choosing, choosing.topics[0].id);
+  const guestStart = (await rpc(bob.instance, 'state', { p_room: active.room })).state;
+  const guestQuestion = await command(bob.instance, 'open', guestStart);
+  assert.equal(guestQuestion.phase, 'question');
+  const stopped = await command(bob.instance, 'leave', guestQuestion);
+  const poll = await rpc(alice.instance, 'state', { p_room: active.room });
+  assert.equal(stopped.stage, 'closed');
+  assert.equal(poll.state.stage, 'closed');
+  assert.equal(poll.state.closedBy, 2);
+  assert.equal(poll.state.card, null);
+
+  console.log('Passed: two complete duels, independent readiness, 16-point draw, timeout, protected answers, resume, recap, rematch and closing the room.');
 }
 
 await main();

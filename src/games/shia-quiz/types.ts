@@ -1,9 +1,6 @@
 import type { Language } from '@/game/i18n';
 
-export const avatars = {
-  lion: '🦁', fox: '🦊', falcon: '🦅', cat: '🐈', owl: '🦉', panther: '🐈‍⬛',
-} as const;
-export type Avatar = keyof typeof avatars;
+export type Avatar = 'lion' | 'fox' | 'falcon' | 'cat' | 'owl' | 'panther';
 type Seat = 1 | 2;
 type OptionId = 'a' | 'b' | 'c' | 'd';
 export type Labels = Partial<Record<Language, string>> & { de: string };
@@ -14,6 +11,7 @@ type Card = {
   position: number;
   prompt: string;
   category: Labels;
+  categoryId?: string;
   difficulty: number;
   options: { id: OptionId; text: string }[];
 };
@@ -40,13 +38,17 @@ export type Duel = {
   room: string; code: string; demo: boolean; language: Language;
   seat: Seat; duel: number; round: number; position: number; version: number; ready: boolean; rematch: boolean;
   bothOnBoard: boolean; chooser: Seat | null;
+  starter?: Seat; closedBy?: Seat | null;
+  boardAction?: 'wait' | 'choose' | 'continue' | 'finale' | 'result' | null;
+  outcomes?: Record<number, { own: Outcome; other: Outcome | null }>;
   members: { seat: Seat; name: string; avatar: Avatar; rematch: boolean | null }[];
   topics: { id: string; labels: Labels }[];
-  currentTopic: Labels | null;
+  currentTopic: Labels | null; currentTopicId?: string | null;
+  roundTopics?: { id: string; labels: Labels }[];
   ownScore: Score; otherScore: Score;
   recap: RecapCard[] | null;
 } & (
-  | { stage: 'lobby' | 'choose' | 'finished'; phase: 'board'; card: null }
+  | { stage: 'lobby' | 'choose' | 'finished' | 'closed'; phase: 'board'; card: null }
   | { stage: 'round'; phase: 'board' | 'start'; card: null }
   | { stage: 'round'; phase: 'question'; card: LiveCard }
   | { stage: 'round'; phase: 'reveal'; card: LiveCard & ReviewCard }

@@ -31,8 +31,27 @@ i18n.translations = { de, en, ar, fa } satisfies Record<Language, Translations>;
 i18n.defaultLocale = defaultLanguage;
 i18n.fallbacks = true;
 
-const arabic = new Intl.PluralRules('ar');
-i18n.pluralization.ar = count => [arabic.select(count), 'other'];
+const arabicPluralRules = typeof Intl !== 'undefined' && typeof Intl.PluralRules === 'function'
+  ? new Intl.PluralRules('ar')
+  : undefined;
+
+function arabicPluralCategory(count: number): Intl.LDMLPluralRule {
+  if (arabicPluralRules) return arabicPluralRules.select(count);
+
+  // Arabic cardinal rules for runtimes without Intl.PluralRules.
+  const value = Math.abs(count);
+  if (value === 0) return 'zero';
+  if (value === 1) return 'one';
+  if (value === 2) return 'two';
+
+  const remainder = value % 100;
+  if (!Number.isInteger(remainder)) return 'other';
+  if (remainder >= 3 && remainder <= 10) return 'few';
+  if (remainder >= 11) return 'many';
+  return 'other';
+}
+
+i18n.pluralization.ar = count => [arabicPluralCategory(count), 'other'];
 
 export function translationFor(language: Language) {
   const rtl = language === 'ar' || language === 'fa';
