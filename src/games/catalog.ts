@@ -16,7 +16,7 @@ export const crosswordLogo: ImageProps['source'] = require('@/assets/images/cros
 export const erklaersLogo: ImageProps['source'] = require('@/assets/images/erklaers-logo.png');
 export const hangmanLogo: ImageProps['source'] = require('@/assets/images/hangman-logo.png');
 export const verseRainLogo: ImageProps['source'] = require('@/assets/images/verse-rain-logo.png');
-export const shiaQuizLogo: ImageProps['source'] = require('@/assets/shia-quiz/design/Q14/Shia-Quiz-Q14.png');
+export const shiaQuizLogo: ImageProps['source'] = require('@/assets/images/shia-quiz-logo.png');
 export const memoryLogo: ImageProps['source'] = require('@/assets/images/memory-logo.png');
 
 export const games: readonly GameEntry[] = [

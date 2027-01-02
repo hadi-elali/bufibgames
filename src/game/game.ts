@@ -14,7 +14,7 @@ export type Config = {
 };
 
 type Stage = 'deal' | 'clues' | 'vote' | 'ballot' | 'out' | 'tied' | 'guess' | 'end';
-type Winner = 'group' | 'spies' | 'stop';
+type Winner = 'group' | 'spies' | 'spies-manual' | 'stop';
 
 export type Game = {
   word: string;

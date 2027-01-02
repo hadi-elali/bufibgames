@@ -238,6 +238,7 @@ export function Round(props: RoundProps) {
   function result() {
     const stopped = game.winner === 'stop';
     const groupWon = game.winner === 'group';
+    const showReason = !stopped && game.winner !== 'spies-manual';
     const team = game.spies.length > 1;
     const title = t(stopped ? 'revealResult' : groupWon ? 'groupWins' : team ? 'impostersWin' : 'imposterWins');
     const reason = config.lastChance && !spiesLeft(game)
@@ -247,8 +248,8 @@ export function Round(props: RoundProps) {
       <>
         {art(stopped ? 'cards' : groupWon ? 'trophy' : 'spies')}
         <Text style={heading}>{title}</Text>
-        {!stopped && <Body>{reason}</Body>}
-        {config.ballot && !stopped && game.out !== null && <Body>{t('votedOut', { name: game.names[game.out] })}</Body>}
+        {showReason && <Body>{reason}</Body>}
+        {config.ballot && showReason && game.out !== null && <Body>{t('votedOut', { name: game.names[game.out] })}</Body>}
         <View style={local.summary}>
           <View style={local.summaryItem}>
             <Text style={local.summaryLabel}>{t('secretWord')}</Text>

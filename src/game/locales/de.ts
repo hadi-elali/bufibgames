@@ -228,6 +228,7 @@ export default {
   ruleWinCopy: 'Findet die Gruppe alle Imposter, gewinnt sie. Sind noch mindestens so viele Imposter wie andere Personen im Spiel, gewinnen die Imposter.',
   ruleLastChanceCopy: 'Werden alle enttarnt, können sie mit einem gemeinsamen richtigen Tipp noch gewinnen.',
   keepPlaying: 'Weiterspielen',
+  declareImposterWin: 'Imposter-Sieg bestätigen',
   endRound: 'Runde auflösen',
   home: 'Zurück zum Start',
   menuHint: 'Ihr könnt weiterspielen oder die Runde beenden. Beim Auflösen sehen alle den Begriff und die Imposter.',

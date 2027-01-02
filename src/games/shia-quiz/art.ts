@@ -3,7 +3,7 @@ import type { ImageSource } from 'expo-image';
 import type { Avatar } from './types';
 
 export const night = require('@/assets/shia-quiz/design/web/night.webp');
-export const wordmark = require('@/assets/shia-quiz/design/web/wordmark.png');
+export const quizEmblem: ImageSource = require('@/assets/shia-quiz/design/Q14/Shia-Quiz-Q14.png');
 
 export const avatarArt: Record<Avatar, ImageSource> = {
   lion: require('@/assets/shia-quiz/design/web/lion.jpg'),

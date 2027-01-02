@@ -228,6 +228,7 @@ export default {
   ruleWinCopy: 'The group wins if they catch every imposter. The imposters win once they make up at least half the players still in.',
   ruleLastChanceCopy: 'If they’re all caught, they can still win by guessing the word together.',
   keepPlaying: 'Keep playing',
+  declareImposterWin: 'Confirm imposter win',
   endRound: 'Reveal results',
   home: 'Back to start',
   menuHint: 'You can keep playing or end the round. Revealing the results shows everyone the word and who the imposters were.',

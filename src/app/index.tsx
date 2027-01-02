@@ -10,8 +10,12 @@ import { palette } from '@/constants/palette';
 import { Icon } from '@/game/icons';
 import { isLanguage, languages, useGameTranslation, type Language } from '@/game/i18n';
 import { useGameSession } from '@/game/session';
+import { Button } from '@/game/ui';
 import { games } from '@/games/catalog';
 import { canPlayGame, useGameStatus } from '@/games/status';
+import { usePlayerCopy } from '@/player/copy';
+import { usePlayerSession } from '@/player/session';
+import { PlayerNotice, ui } from '@/player/ui';
 
 const gridGap = 18;
 
@@ -118,6 +122,11 @@ export default function GamesScreen() {
   const insets = useSafeAreaInsets();
   const { direction, rtl, t, webLocale } = useGameTranslation();
   const { session, setSession } = useGameSession();
+  const { account, displayName, guest, ready, chooseGuest, signOut } = usePlayerSession();
+  const copy = usePlayerCopy();
+  const pendingName: unknown = account?.user_metadata.display_name;
+  const [signingOut, setSigningOut] = useState(false);
+  const [signOutError, setSignOutError] = useState(false);
   const statuses = {
     hangman: useGameStatus('hangman'),
     crossword: useGameStatus('crossword'),
@@ -145,6 +154,18 @@ export default function GamesScreen() {
     setSession(current => current && current.language !== language ? { ...current, language } : current);
   }
 
+  async function leaveAccount() {
+    setSigningOut(true);
+    setSignOutError(false);
+    try {
+      await signOut();
+    } catch {
+      setSignOutError(true);
+    } finally {
+      setSigningOut(false);
+    }
+  }
+
   return (
     <View {...webLocale} style={[styles.screen, { direction }]}>
       <StatusBar style="dark" />
@@ -167,14 +188,36 @@ export default function GamesScreen() {
         </View>
         <View style={styles.content}>
           <Text accessibilityRole="header" aria-level={1} style={[styles.heading, rtl && styles.rtlText]}>{t('games')}</Text>
-          <View style={styles.games} onLayout={event => setGridWidth(event.nativeEvent.layout.width)}>
+          <View style={ui.panel}>
+            {!ready ? <PlayerNotice>{copy.loading}</PlayerNotice> : (
+              <>
+                {account ? (
+                  <View style={ui.row}>
+                    <Text style={ui.label}>{displayName ?? (typeof pendingName === 'string' ? pendingName : copy.account)}</Text>
+                    <Button variant="link" label={copy.logout} disabled={signingOut} onPress={() => { void leaveAccount(); }} />
+                  </View>
+                ) : (
+                  <>
+                    {guest ? <Text style={ui.label}>{copy.guestMode}</Text> : <Button label={copy.guest} onPress={chooseGuest} />}
+                    <View style={ui.row}>
+                      <Link href={{ pathname: '/account', params: { mode: 'register' } }} style={ui.linkText}>{copy.register}</Link>
+                      <Link href={{ pathname: '/account', params: { mode: 'login' } }} style={ui.linkText}>{copy.login}</Link>
+                    </View>
+                  </>
+                )}
+                {signOutError && <PlayerNotice>{copy.network}</PlayerNotice>}
+                <Link href="/leaderboard" style={ui.linkText}>{copy.leaderboard}</Link>
+              </>
+            )}
+          </View>
+          {(guest || account) && <View style={styles.games} onLayout={event => setGridWidth(event.nativeEvent.layout.width)}>
             {games.map(game => {
               const status = game.id === 'hangman' || game.id === 'crossword' || game.id === 'quizduell'
                 ? statuses[game.id] : undefined;
               if (status === 'hidden') return null;
               return <GameCard key={game.id} game={game} width={cardWidth} available={!status || canPlayGame(status)} />;
             })}
-          </View>
+          </View>}
         </View>
       </ScrollView>
     </View>

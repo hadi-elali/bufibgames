@@ -1,29 +1,12 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState, Platform } from 'react-native';
+import { AppState } from 'react-native';
+
+import { getPlayerClient, onlinePlayer, playerBackendConfigured } from '@/player/client';
 
 import type { QuizError } from './copy';
 import type { Avatar, Duel, RecapCard } from './types';
 
-const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
-const key = process.env.EXPO_PUBLIC_SUPABASE_KEY;
-export const quizConfigured = !!(url && key);
-
-let client: SupabaseClient | undefined;
-function getQuizClient() {
-  if (!url || !key) return undefined;
-  client ??= createClient(url, key, {
-    auth: {
-      ...(Platform.OS === 'web' ? {} : { storage: AsyncStorage }),
-      storageKey: `bufib-shia-quiz:${new URL(url).origin}`,
-      autoRefreshToken: Platform.OS === 'web',
-      persistSession: true,
-      detectSessionInUrl: false,
-    },
-  });
-  return client;
-}
+export const quizConfigured = playerBackendConfigured;
 
 type Command = 'choose' | 'open' | 'seen' | 'answer' | 'next' | 'ready' | 'recap' | 'rematch' | 'leave';
 type Action = Command | 'create' | 'join' | 'resume' | 'state';
@@ -33,7 +16,7 @@ type ClockedDuel = { state: Duel; deadline: number | null };
 type Form = { action: 'create' | 'join'; value: string; name: string; avatar: Avatar };
 
 async function request(action: Action, params: Params = {}) {
-  const instance = getQuizClient();
+  const instance = getPlayerClient();
   if (!instance) return { error: 'setup' } satisfies Result;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
@@ -74,15 +57,11 @@ export function useDuel(enabled: boolean) {
     if (visibleAction) { setPending(true); setErr(null); }
     try {
       if (action === 'create' || action === 'join') {
-        const instance = getQuizClient();
-        if (!instance) { setErr('setup'); return; }
-        const { data } = await instance.auth.getSession();
-        if (!data.session) {
-          const { error } = await instance.auth.signInAnonymously();
-          if (error) {
-            if (run === generation.current) setErr('auth');
-            return;
-          }
+        try {
+          if (!await onlinePlayer()) { setErr('setup'); return; }
+        } catch {
+          if (run === generation.current) setErr('auth');
+          return;
         }
         if (run === generation.current) setCanResume(true);
       }
@@ -127,22 +106,16 @@ export function useDuel(enabled: boolean) {
   }, []);
 
   useEffect(() => {
-    const instance = enabled ? getQuizClient() : undefined;
+    const instance = enabled ? getPlayerClient() : undefined;
     if (!instance) return;
     let active = true;
     void instance.auth.getSession().then(({ data }) => {
       if (active) setCanResume(!!data.session);
     }).catch(() => undefined);
 
-    const refresh = (foreground: boolean) => {
-      if (Platform.OS !== 'web') {
-        if (foreground) void instance.auth.startAutoRefresh();
-        else void instance.auth.stopAutoRefresh();
-      }
-      if (foreground && current.current) void sync('state', { p_room: current.current.state.room });
-    };
-    refresh(AppState.currentState !== 'background');
-    const listener = AppState.addEventListener('change', state => refresh(state === 'active'));
+    const listener = AppState.addEventListener('change', state => {
+      if (state === 'active' && current.current) void sync('state', { p_room: current.current.state.room });
+    });
     const timer = setInterval(() => {
       if (AppState.currentState === 'background' || !current.current) return;
       void sync('state', { p_room: current.current.state.room });
@@ -152,7 +125,6 @@ export function useDuel(enabled: boolean) {
       generation.current += 1;
       listener.remove();
       clearInterval(timer);
-      if (Platform.OS !== 'web') void instance.auth.stopAutoRefresh();
     };
   }, [enabled, sync]);
 

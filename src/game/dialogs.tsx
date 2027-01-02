@@ -23,6 +23,7 @@ type DialogProps = {
   onSave: (config: Partial<Config>, language?: Language) => void;
   onDeal: (names: string[]) => void;
   onResolve: () => void;
+  onDeclareImposterWin?: () => void;
   onQuit: () => void;
 };
 
@@ -253,14 +254,16 @@ export function GameDialog(props: DialogProps) {
     case 'level': case 'minutes': return <Picker {...props} dialog={props.dialog} />;
     case 'names': return <Names {...props} />;
     case 'menu': return (
-      <Sheet title={t('menu')} onClose={props.onClose} footer={
-        <>
+      <Sheet title={t('menu')} onClose={props.onClose}>
+        <Text style={[styles.paragraph, local.intro]}>{t('menuHint')}</Text>
+        <View style={local.options}>
           <Button label={t('keepPlaying')} icon="play" onPress={props.onClose} />
+          {props.onDeclareImposterWin && (
+            <Button variant="secondary" label={t('declareImposterWin')} onPress={props.onDeclareImposterWin} />
+          )}
           <Button variant="secondary" label={t('endRound')} onPress={props.onResolve} />
           <Button variant="link" label={t('home')} textStyle={local.danger} onPress={props.onQuit} />
-        </>
-      }>
-        <Text style={styles.paragraph}>{t('menuHint')}</Text>
+        </View>
       </Sheet>
     );
   }

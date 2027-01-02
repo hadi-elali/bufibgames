@@ -7,9 +7,8 @@ import { ExternalLink } from '@/components/external-link';
 import { Icon } from '@/game/icons';
 import { languages, levelLabels, useGameTranslation } from '@/game/i18n';
 import { Button } from '@/game/ui';
-import { shiaQuizLogo } from '@/games/catalog';
 
-import { avatarArt, topicArt } from './art';
+import { avatarArt, quizEmblem, topicArt } from './art';
 import { useQuizCopy } from './copy';
 import { quizColors as colors, quizStyles as styles } from './style';
 import type { Avatar, Duel, Labels, Outcome, RecapCard, ReviewCard, Score } from './types';
@@ -70,7 +69,7 @@ export function Pet({ avatar, size, highlighted = false }: { avatar?: Avatar; si
 export function TopicArt({ id, large = false }: { id?: string | null; large?: boolean }) {
   const source = id ? topicArt[id] : undefined;
   if (!source && !large) return null;
-  return <Image aria-hidden source={source ?? shiaQuizLogo} style={large ? styles.introArt : styles.topicArt} />;
+  return <Image aria-hidden source={source ?? quizEmblem} style={large ? styles.introArt : styles.topicArt} />;
 }
 
 export function MatchLine({ duel, compact = false, intro = false }: { duel: Duel; compact?: boolean; intro?: boolean }) {
@@ -294,7 +293,7 @@ export function QuestionCard({ duel, deadline, disabled, answer, next }: {
   return (
     <>
       <View style={styles.questionHead}>
-        <Image aria-hidden source={shiaQuizLogo} style={styles.logo} />
+        <Image aria-hidden source={quizEmblem} style={styles.logo} />
         <View style={styles.questionMeta}>
           <Text style={[styles.label, gold && styles.gold]}>{gold ? `${q.gold} ×2` : label(card.category)}</Text>
           <QuizNote muted>{`${q.question} ${number.format(card.position)} / ${number.format(15)}${gold ? '' : ` · ${t(levelLabels[card.difficulty - 1])}`}`}</QuizNote>

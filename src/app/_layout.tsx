@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 
 import { palette } from '@/constants/palette';
 import { GameSessionProvider } from '@/game/session';
+import { PlayerSessionProvider } from '@/player/session';
 
 export const unstable_settings = {
   anchor: 'index',
@@ -10,7 +11,9 @@ export const unstable_settings = {
 export default function RootLayout() {
   return (
     <GameSessionProvider>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.canvas } }} />
+      <PlayerSessionProvider>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.canvas } }} />
+      </PlayerSessionProvider>
     </GameSessionProvider>
   );
 }

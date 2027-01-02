@@ -1,5 +1,5 @@
 import { useFonts } from 'expo-font';
-import { Link, useFocusEffect } from 'expo-router';
+import { Link, router, useFocusEffect } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
@@ -18,6 +18,7 @@ import { useGameSound } from '@/game/sound';
 import { Button, ClickSound, gameFonts, styles } from '@/game/ui';
 import { catalogTerm, loadWordCatalog, type WordCatalog } from '@/game/word-catalog';
 import { bundledWordLists } from '@/game/words';
+import { usePlayerCopy } from '@/player/copy';
 
 const covered = { exposed: false, picked: null as number | null };
 
@@ -33,6 +34,7 @@ export default function GameScreen() {
   const insets = useSafeAreaInsets();
   const [fontsLoaded, fontError] = useFonts(gameFonts);
   const { session, setSession } = useGameSession();
+  const playerCopy = usePlayerCopy();
   const [catalog, setCatalog] = useState<WordCatalog | null>(null);
   const [dialog, setDialog] = useState<DialogName | null>(null);
   const [card, setCard] = useState(covered);
@@ -170,10 +172,10 @@ export default function GameScreen() {
     setSession(current => current === session ? { ...session, game: next } : current);
   }
 
-  function endRound(showResult: boolean) {
+  function endRound(winner: 'stop' | 'spies-manual' | null) {
     setDialog(null);
     resumeOnClose.current = false;
-    changeRound(showResult && game ? finish(game, 'stop') : null);
+    changeRound(winner && game ? finish(game, winner) : null);
   }
 
   function toggleSound() {
@@ -226,7 +228,7 @@ export default function GameScreen() {
               <Button variant="tool" label={t(isRoundOver ? 'home' : game ? 'menu' : 'settings')}
                 icon={isRoundOver ? 'close' : game ? 'menu' : 'gear'}
                 style={{ height: toolHeight, minWidth: toolHeight }} iconOnly
-                onPress={() => isRoundOver ? endRound(false) : open(game ? 'menu' : 'settings')} />
+                onPress={() => isRoundOver ? endRound(null) : open(game ? 'menu' : 'settings')} />
             </View>
           )}
         </View>
@@ -259,10 +261,16 @@ export default function GameScreen() {
                     onNextClues={() => changeRound(beginClues(game, config))}
                     onGuess={correct => changeRound(finish(game, correct ? 'spies' : 'group'))}
                     onAgain={canStart ? () => deal(session.names) : undefined}
-                    onQuit={() => endRound(false)}
+                    onQuit={() => endRound(null)}
                   />
-                ) : <Setup config={config} size={size} changeCount={changeCount} open={open}
-                  canStart={canStart} empty={!!catalog && !canStart} />}
+                ) : (
+                  <>
+                    <Button variant="secondary" style={local.onlineButton} label={playerCopy.online}
+                      icon="users" onPress={() => router.push('/games/imposter-online')} />
+                    <Setup config={config} size={size} changeCount={changeCount} open={open}
+                      canStart={canStart} empty={!!catalog && !canStart} />
+                  </>
+                )}
               </View>
             </ScrollView>
             {footer && (
@@ -272,7 +280,9 @@ export default function GameScreen() {
             )}
             {dialog && (
               <GameDialog dialog={dialog} config={config} names={session.names} wordLists={wordLists} onClose={close}
-                onSave={updateConfig} onDeal={deal} onResolve={() => endRound(true)} onQuit={() => endRound(false)} />
+                onSave={updateConfig} onDeal={deal} onResolve={() => endRound('stop')}
+                onDeclareImposterWin={game && !isRoundOver && game.stage !== 'deal' ? () => endRound('spies-manual') : undefined}
+                onQuit={() => endRound(null)} />
             )}
           </>
         )}
@@ -291,5 +301,6 @@ const local = StyleSheet.create({
   overviewLabel: { color: palette.primary, fontSize: 15, fontWeight: '700', textAlign: 'center', flexShrink: 1 },
   backArrow: { transform: [{ scaleX: -1 }] },
   rules: { paddingHorizontal: 15 },
+  onlineButton: { marginBottom: 10 },
   tools: { flexDirection: 'row', gap: 8 },
 });

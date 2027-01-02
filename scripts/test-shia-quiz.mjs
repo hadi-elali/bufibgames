@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createClient } from '@supabase/supabase-js';
@@ -21,6 +22,18 @@ function client() {
 async function guest() {
   const instance = client();
   const { data: { session }, error } = await instance.auth.signInAnonymously();
+  assert.ifError(error);
+  assert(session);
+  return { instance, session };
+}
+
+async function playerAccount() {
+  const instance = client();
+  const id = randomUUID();
+  const { data: { session }, error } = await instance.auth.signUp({
+    email: `quiz-${id}@example.com`, password: id,
+    options: { data: { display_name: `Quiz ${id.slice(0, 6)}` } },
+  });
   assert.ifError(error);
   assert(session);
   return { instance, session };
@@ -57,8 +70,9 @@ function question(state) {
 }
 
 async function main() {
-  const alice = await guest();
-  const bob = await guest();
+  const registered = process.env.SHIA_QUIZ_TEST_ACCOUNTS === '1';
+  const alice = await (registered ? playerAccount() : guest());
+  const bob = await (registered ? playerAccount() : guest());
   const outsider = await guest();
   const players = [alice.instance, bob.instance];
   const noAuth = await client().rpc('shia_quiz_play', { p_action: 'resume' });
@@ -247,6 +261,8 @@ async function main() {
     assert.equal(states[1].ownScore.points, match === 1 ? 16 : 14);
     assert.equal(states[0].ownScore.wrong, match === 1 ? 0 : 1);
     assert.equal(states[1].ownScore.timeouts, match === 1 ? 0 : 1);
+    assert.equal(states[0].rankPoints, registered && match === 2 ? 10 : 0);
+    assert.equal(states[1].rankPoints, 0);
     const recap = await command(players[0], 'recap', states[0]);
     assert.equal(recap.recap.length, 15);
     assert.equal(recap.recap[14].basePosition, priorGoldenBase);
@@ -294,6 +310,11 @@ async function main() {
   assert.equal(poll.state.stage, 'closed');
   assert.equal(poll.state.closedBy, 2);
   assert.equal(poll.state.card, null);
+  if (registered) {
+    const leaderboard = await alice.instance.rpc('game_leaderboard');
+    assert.ifError(leaderboard.error);
+    assert.equal(leaderboard.data.own.points, 10);
+  }
 
   console.log('Passed: two complete duels, independent readiness, 16-point draw, timeout, protected answers, resume, recap, rematch and closing the room.');
 }

@@ -5,12 +5,15 @@ Diese Datei ist das gemeinsame, fortlaufende Arbeitsprotokoll für alle LLMs an 
 ## Aktueller Stand (02.01.2027)
 
 - **Projekt:** „Imposter – Shia Edition“, ein Spiel für 3 bis 16 Personen auf einem gemeinsamen Gerät. Das Repository liegt im Ordner `shia-imposter`; daneben liegt eine eigenständige HTML-Datei.
+- Die Spieleübersicht bietet Gastmodus und Supabase-Spielerkonten mit Anzeigename und Abmeldung. Shia Imposter ist zusätzlich als gewertete Online-Partie für 3 bis 16 Personen verfügbar. Die gemeinsame Rangliste zählt Siege daraus und aus SHIA QUIZ by BufiB. Die neue Migration wurde lokal eingespielt. Der Produktionseinsatz steht aus.
 - Die App verwendet Expo SDK 58, React Native, TypeScript und Expo Router. Die Spielrouten liegen unter `src/app/games/`, die Spiellogik in `src/game/` und `src/games/`.
 - Die arabischen Mengenformen stehen auch in Laufzeitumgebungen ohne `Intl.PluralRules` zur Verfügung. Die gemeinsame Übersetzungsdatei lässt sich dort beim Start laden.
+- In Shia Imposter kann die Gruppe am gemeinsamen Gerät nach der Rollenverteilung einen Imposter-Sieg im Spielmenü bestätigen.
 - Shia Imposter enthält Rollenverteilung, Hinweisrunden, Abstimmung und Timer. Hangmann - Shia Edition bietet vor und während der Runde ein Zahnrad für App-Sprache, Ton, Schwierigkeitsstufe und drei bis zehn erlaubte Fehler. Oberfläche, Wörter und Buchstabentasten folgen der App-Sprache. Ein Sprachwechsel während des Spiels startet eine neue Runde. Die Regeln sind vor und während der Runde abrufbar. Auf der Startansicht lassen sich Ton, Schwierigkeitsstufe und Fehlerlimit auch direkt einstellen. Das Fehlerlimit liegt standardmäßig bei sechs Perlen.
 - Shia Imposter, Hangmann und Kreuzworträtsel haben Spielrouten. Kachel und direkter Aufruf von Hangmann, Kreuzworträtsel und SHIA QUIZ by BufiB richten sich nach `public.games`. Der Expo-Entwicklungsmodus ermöglicht eine lokale Vorschau bei `coming_soon`.
 - SHIA QUIZ by BufiB ist unter `/games/quizduell` als V4-Online-Duell in App und Web integriert. Die isolierte lokale Supabase-Instanz lädt 72 reguläre und 32 goldene Karten aus dem nachgereichten deutschen V4-Export. Auch das verbundene Supabase-Projekt stellt diese 104 Karten für Online-Duelle auf der veröffentlichten Website als V4-Testbestand bereit. Die App kennzeichnet den Bestand und die historischen Quellenangaben als ungeprüft. Menüs und Bedienung unterstützen Deutsch, Englisch, Arabisch und Farsi. Im lokalen Arbeitsstand folgen Gestaltung und Duellpausen der verlinkten V4-Webvorlage. Die neue Duellmigration wurde in der lokalen Testinstanz geprüft.
 - Die Shia-Imposter-Kachel und das Titelbild im Spiel verwenden `assets/images/shia-imposter-title-image.png`.
+- Die Quizduell-Kachel, der Spieleinstieg und der Duellkopf verwenden `assets/images/shia-quiz-logo.png` im Arcade-Stil der anderen Spiele.
 - Hangmann zeigt `assets/images/hangman-logo.png` auf der Kachel und vor dem Rundenstart. `assets/game/tasbih-background.jpg` dient als Spielhintergrund.
 - Shia Imposter und Hangmann können Supabase-Wortlisten laden und greifen bei fehlenden Listen auf eingebaute Wörter zurück. Hangmann liest bei `published` aktive Einträge auf Deutsch, Englisch, Arabisch oder Farsi. Schwierigkeitsstufe und Fehlerlimit gelten ab der nächsten Runde. Konfiguration erfolgt über lokale Umgebungsvariablen.
 - Der Mehrspiele-Katalog legt Hangmann und Kreuzworträtsel bei der Ersteinrichtung mit `coming_soon` an. Im verbundenen Supabase-Projekt haben beide Spiele den Status `published`. `supabase/hangman_seed_shia.sql` enthält je 30 Begriffe zum schiitischen Islam in vier Sprachen. `supabase/hangman_seed_de.sql` enthält die allgemeine deutsche Startwortliste. `supabase/hangman_publish.sql` enthält die separate Freigabe.
@@ -18,7 +21,7 @@ Diese Datei ist das gemeinsame, fortlaufende Arbeitsprotokoll für alle LLMs an 
 - Ahlul Bayt Memory ist über die Spieleübersicht und `/games/memory` verfügbar. Die eingebaute Vollrunde kombiniert die Namen und Titel des Propheten Muhammad, Fatimas und der zwölf Imame. Die Kurzrunde mischt sieben dieser Paare. Spielregeln, Sprache, Ton und Rundengröße sind in der Spielansicht erreichbar.
 - Erklär’s! – Shia Edition ist über die Spieleübersicht und `/games/erklaers` verfügbar. Zwei Teams spielen abwechselnd mit einem gemeinsamen Stapel aus 30 eingebauten Karten. Spieltexte und Karten folgen der App-Sprache. Teamnamen, Zugdauer und Rundenzahl sind vor dem Spiel einstellbar. Standard sind 60 Sekunden und drei Runden.
 - Im Admin-Dashboard lassen sich unter Ahlul Bayt Memory eigene Decks mit Textpaaren pro Sprache anlegen, bearbeiten und deaktivieren. Aktive Decks stehen im Spiel neben dem eingebauten Deck zur Auswahl. Die Speicherung erfolgt lokal im Browser oder auf dem Gerät.
-- Versregen ist über die Spieleübersicht und `/games/verse-rain` verfügbar. Das Spiel liefert den arabischen Text und die Rezitationen für die Suren 110 bis 114 mit. Es nutzt die vorhandene App-Sprache und Toneinstellung sowie ein separat gespeichertes Falltempo. Die Quellen sind im Spiel verlinkt.
+- Versregen ist über die Spieleübersicht und `/games/verse-rain` verfügbar. Für die Suren 110 bis 114 stehen Arabisch und lateinische Umschrift gemeinsam auf jeder Verskarte und in der Sammlung. Die Karten fallen 160 Pixel in 9 Sekunden im normalen und in 15 Sekunden im langsamen Tempo. Das Spiel nutzt die App-Sprache und Toneinstellung, speichert das Falltempo separat und verlinkt die Quellen für den arabischen Text und die Rezitationen.
 - Fünf schnelle Tipps auf das Logo der Spieleübersicht öffnen `/admin` direkt. Das Dashboard speichert bearbeitete Imposter-Kategorien und Hangmann- oder Kreuzworträtsel-Sprachen lokal im Browser oder auf dem Gerät. Die Spiele verwenden für übrige Listen den vorhandenen öffentlichen Katalog oder die eingebauten Startinhalte.
 - Die Website ist unter [bufib games](https://hadi-elali.github.io/bufibgames/) veröffentlicht. Der Pages-Workflow im GitHub-Repository `hadi-elali/bufibgames` startet bei Pushes auf `main` und liest die öffentliche Supabase-Konfiguration aus den Repository-Variablen `EXPO_PUBLIC_SUPABASE_URL` und `EXPO_PUBLIC_SUPABASE_KEY`.
 
@@ -327,3 +330,50 @@ Create one original game logo for this same family of games, for the game about 
 - Nach einer Themenrunde meldet sich jeder Spieler für den eigenen Übergang bereit. Die Kategorienwahl wird verfügbar, sobald beide die letzte Erklärung verlassen haben und die Person am Zug bereit ist. Die zweite Person kann später in die freigeschaltete Runde einsteigen. Die Auswertung vergleicht Runden und Statistiken, die aufklappbare Rückschau zeigt Lösungen und Quellen. Über das Duellmenü lässt sich die Sitzung später wieder öffnen oder für beide beenden.
 - Lint, TypeScript und die Expo-Exporte für Web, Android und iOS waren erfolgreich. Zwei Browser-Sitzungen bei 390 und 1100 Pixeln spielten ein vollständiges Duell einschließlich Beitritt per Einladungslink, Wiederaufnahme bei laufender Frage, Goldfrage, Rückblick, Revanche und Beenden. Der lokale API-Test spielte zwei weitere Duelle und prüfte unabhängige Bereitschaft, Zeitablauf, Zugriff auf Antworten und das Beenden während einer Frage.
 - Die neue SQL-Migration wurde in der isolierten lokalen Supabase-Instanz geprüft. Produktionsmigration und Veröffentlichung des App-Arbeitsstands stehen aus. Die Referenzseite diente als Vorlage. Native Laufzeitprüfungen auf Geräten wurden nicht durchgeführt.
+
+### 02.01.2027 – Technischen Ablauf des SHIA-QUIZ-Duells nachvollzogen
+
+- Bearbeitet von Codex (OpenAI, GPT-6).
+- Im lokalen Arbeitsstand wurden Supabase-Sitzungen, Raumcode, HTTP-Abfragen im Abstand von 1,4 Sekunden sowie serverseitige Zustandsübergänge, Zeitlimit und Wertung anhand des Clients und der SQL-Migrationen nachvollzogen.
+- Expo-Lint und TypeScript waren erfolgreich. Anwendungscode und Produktionsdatenbank wurden für diese Auskunft nicht geändert.
+
+### 02.01.2027 – Spielerkonten und gemeinsame Rangliste ergänzt
+
+- **Bearbeitung** durch Codex (OpenAI, GPT-6).
+- **Ergebnis** sind Registrierung, Anmeldung, Abmeldung und Gastmodus sowie die Rangliste mit Punkten, gemeinsamen Rängen bei Gleichstand und eigener Platzierung. Im Imposter-Onlineraum verteilt Supabase die Rollen, erfasst geheime Stimmen und entscheidet den Sieg. Quizduelle nutzen die vorhandene Antwortprüfung. Das Backend erfasst die berechtigten Konten beim Start und verbucht je Sieg 10 Punkte pro berechtigtem Gewinnerkonto. Eine eindeutige Datenbankregel begrenzt die Gutschrift auf einmal pro Partie und Konto.
+- **Prüfung** über die lokale Supabase-API mit Gästen, registrierten Gewinnern und Verlierern, Teamsiegen einschließlich ausgeschiedener Mitglieder, geheimer Abstimmung, Abbruch, späterer Registrierung, Wiederholung und Ranggleichstand. Der Quizduell-Test prüfte Gleichstand, Sieg, Niederlage, Revanche und Abbruch. In drei Chrome-Sitzungen wurden Registrierung, Gastzugang, Raumaufbau und Beitritt geprüft. Die Einstiegspfade bis zur Rangliste wurden über die API vollständig durchlaufen. Lint, TypeScript und die Expo-Exporte für Web, Android und iOS waren erfolgreich.
+- **Offen** sind die Migration und Bereitstellung im Zielprojekt sowie dort die Auth-Konfiguration und gegebenenfalls der Versand der Bestätigungs-E-Mails. Die README beschreibt die Einrichtung.
+
+### 02.01.2027 – Quizduell-Logo an die anderen Spiele angepasst
+
+- Bearbeitet von Codex (OpenAI, GPT-6).
+- Das integrierte ImageGen-Werkzeug erstellte anhand von Hangmann und Memory den neuen Schriftzug „SHIA QUIZ“ mit dem goldenen Band „by BufiB“. Das transparente PNG im Format 1320 × 440 Pixel erscheint auf der Kachel, im Einstieg und im Duellkopf. Das Q14-Emblem dient als kleine Grafik in Fragekarten und als Ersatzmotiv für fehlende Themenbilder im Rundeneinstieg.
+- Lint, TypeScript und die Expo-Exporte für Web, iOS und Android waren erfolgreich. In Chrome wurde die Darstellung in der Spieleübersicht und im Quiz-Einstieg bei 390 und 1100 Pixeln geprüft. Die Änderung liegt im lokalen Arbeitsstand.
+
+<details>
+<summary>ImageGen-Prompt für das Quizduell-Logo</summary>
+
+```text
+Create one original wide transparent arcade game wordmark for the same game collection as images 1 and 2, the Hangmann and Memory style references. Image 3 supplies the current quiz title and attribution only. The new logo must read exactly “SHIA QUIZ” on a SINGLE line, in eight clean regular letters with a visible gap between the two words, and exactly “by BufiB” centered on the ribbon below. Match the first two logos closely: bold chunky rounded letters across a gentle shallow arch, icy white-to-light-blue gradient on every letter, heavy almost-black navy outline, simple deep violet arcade extrusion, and a golden-yellow curled banner with orange tails beneath the center. Set the ribbon text in bold dark navy. Put a small four-point gold sparkle and a tiny companion sparkle at each outer end, like Hangmann. The initials and all eight letters should be equally clear, especially Q. Keep the low, wide silhouette of the first reference, aiming for an approximately 3:1 tightly framed logo so it is readable at 160 pixels wide. Use a single centered graphic with enough empty space to crop to that wide ratio. Genuine empty transparency around the silhouette. No dome, flag, separate badge, cast shadow, mockup, background or other lettering.
+```
+
+</details>
+
+### 02.01.2027 – Siegbedingungen von Shia Imposter nachgesehen
+
+- Bearbeitet von Codex (OpenAI, GPT-6).
+- Die App zeigt den Sieg des Imposters automatisch an, sobald nach einer Abstimmung mindestens so viele Imposter wie andere Personen übrig sind. Bei aktivierter „Letzter Chance“ genügt nach der Enttarnung ein richtiger Tipp. „Runde auflösen“ zeigt Begriff und Rollen ohne Siegerwertung.
+- Lokale Rundenlogik, Ergebnisanzeige und Online-Wertung im Quellcode geprüft. Expo-Lint und TypeScript waren erfolgreich.
+
+### 02.01.2027 – Versregen verlangsamt und Umschrift ergänzt
+
+- Bearbeitet von Codex (OpenAI, GPT-6).
+- Die Fallstrecke wurde von 86 auf 160 Pixel verlängert. Im normalen Tempo dauert der Fall 9 Sekunden, im langsamen Tempo 15 Sekunden. Alle 23 Karten sowie die gesammelten Verse zeigen die lateinische Umschrift unter dem arabischen Text. Die Umschrift orientiert sich an der Aussprache bei einer Pause am Versende. [Koran-Transliteration der Universität Duisburg-Essen](https://www.uni-due.de/imperia/md/content/katheol/koran_transliter.pdf#page=296)
+- Lint, TypeScript und der Expo-Webexport waren erfolgreich. In Chrome bei 320 und 390 Pixel Breite wurden alle fünf Suren, Kartentexte mit und ohne Lautsprecher, die Sammlung, Deutsch und Arabisch, der Halt am unteren Rand, beide Falltempi, Pause und Fortsetzen sowie die Anzeige ohne Bewegung geprüft. Der Vergleich mit dem vorherigen Stand bestätigte alle 23 arabischen Originaltexte und die Zeitmarken der Rezitation.
+
+### 02.01.2027 – Brevo-Versand für Supabase Auth vorbereitet
+
+- Bearbeitet von Codex (OpenAI, GPT-6).
+- Die README beschreibt die Einrichtung von Brevo als SMTP-Relay für die Bestätigungsmails der Spielerkonten und den Zustelltest. Die App verwendet E-Mail und Passwort, die Registrierung löst die Bestätigung aus.
+- Die öffentliche Auth-API des verbundenen Projekts bestätigte, dass E-Mail-Registrierungen möglich sind und eine Bestätigung erfordern. Die Konto-Route auf GitHub Pages lieferte HTTP 404. Lint und TypeScript waren erfolgreich.
+- Offen sind der authentifizierte Absender und SMTP-Schlüssel aus Brevo, die Einrichtung im Supabase-Dashboard und der Zustelltest. Die Supabase CLI meldete einen fehlenden Management-Zugang.

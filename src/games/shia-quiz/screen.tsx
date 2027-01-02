@@ -17,8 +17,9 @@ import { Button, ClickSound, gameFonts } from '@/game/ui';
 import { shiaQuizLogo } from '@/games/catalog';
 import { ErklaersSettings } from '@/games/erklaers/settings';
 import { canPlayGame, useGameStatus } from '@/games/status';
+import { usePlayerCopy } from '@/player/copy';
 
-import { avatarArt, night, wordmark } from './art';
+import { avatarArt, night } from './art';
 import { quizConfigured, useDuel } from './connection';
 import { useQuizCopy } from './copy';
 import { MatchLine, Pet, QuestionCard, QuizButton, QuizHeading, QuizLanguage, QuizNote, Recap, Scoreboard, TopicArt, useQuizDisplay } from './play';
@@ -230,6 +231,7 @@ function CategoryChoice({ duel, disabled, confirm }: { duel: Duel; disabled: boo
 }
 
 function DuelContent({ connection }: { connection: Connection }) {
+  const playerCopy = usePlayerCopy();
   const { t } = useGameTranslation();
   const { q, number, label, roundName } = useQuizDisplay();
   const { duel: clocked, send, pending, recap } = connection;
@@ -270,12 +272,14 @@ function DuelContent({ connection }: { connection: Connection }) {
       <>
         <Motif icon={lead === 0 ? 'hands' : 'flag'} />
         <QuizHeading center gold={lead > 0}>{lead === 0 ? q.draw : lead > 0 ? q.win : q.loss}</QuizHeading>
+        {duel.rankPoints === 10 && <QuizNote center accent live>{playerCopy.earned}</QuizNote>}
         <Scoreboard duel={duel} onReview={showReview} />
         <QuizButton label={q.reviewAll} icon="book" disabled={disabled} onPress={() => showReview(0)} />
         {duel.rematch && <QuizNote center live>{q.rematchWaiting}</QuizNote>}
         <QuizButton tone="secondary" icon="replay" disabled={disabled}
           label={duel.rematch ? q.undoRematch : otherWantsRematch ? q.acceptRematch : q.rematch}
           onPress={() => { void send('rematch', duel.rematch ? 'off' : 'on'); }} />
+        <QuizButton tone="plain" label={playerCopy.leaderboard} onPress={() => router.push('/leaderboard')} />
         <QuizButton tone="plain" label={q.home} onPress={connection.leave} />
       </>
     );
@@ -358,7 +362,7 @@ export function ShiaQuizScreen() {
   const welcome = !duel || duel.stage === 'lobby';
   const wide = width >= 760;
   const wideWelcome = welcome && wide;
-  const heroHeight = wide ? Math.min(height * .47, width * .37, 390) : Math.max(148, Math.min(height * .26, 245));
+  const mobileScene = welcome && !wide ? { height: Math.max(148, Math.min(height * .26, 245)) * 2.45 } : undefined;
   const gold = duel?.stage === 'round' && duel.position === 15 && duel.phase !== 'board';
   const closeDialog = () => setDialog(null);
 
@@ -367,8 +371,8 @@ export function ShiaQuizScreen() {
       <View {...webLocale} style={[styles.screen, { direction }]}>
         <StatusBar style="light" />
         <Image source={night} aria-hidden contentFit="cover" contentPosition={welcome && !wide ? { left: '24%', top: 0 } : { left: '27%', top: '48%' }}
-          style={[styles.scene, welcome && !wide && { height: heroHeight * 2.45 }]} />
-        <LinearGradient pointerEvents="none" style={[StyleSheet.absoluteFill, welcome && !wide && { height: heroHeight * 2.45 }]}
+          style={[styles.scene, mobileScene]} />
+        <LinearGradient pointerEvents="none" style={[StyleSheet.absoluteFill, mobileScene]}
           colors={welcome ? wide ? ['#03112A00', '#03112A44'] : ['#03112A00', '#03112A22', colors.navy]
             : ['#03112A50', '#03112AB8']} />
         <ScrollView ref={scroll} aria-hidden={!!displayDialog} accessibilityElementsHidden={!!displayDialog}
@@ -380,12 +384,8 @@ export function ShiaQuizScreen() {
           <View style={[styles.page, welcome && !wide && { gap: 7 }]}>
             <View style={styles.toolbar}>
               {welcome ? <QuizButton tone="tool" label={t('allGames')} onPress={() => router.dismissTo('/')} /> : (
-                <View style={styles.brand}>
-                  <Image source={shiaQuizLogo} contentFit="contain" aria-hidden style={styles.logo} />
-                  <View>
-                    <Text accessibilityRole="header" aria-level={1} style={styles.brandTitle}>SHIA <Text style={styles.accent}>QUIZ</Text></Text>
-                    <Text style={styles.brandCredit}>by BufiB</Text>
-                  </View>
+                <View accessible accessibilityRole="header" aria-level={1} accessibilityLabel={t('quizDuel')}>
+                  <Image source={shiaQuizLogo} contentFit="contain" aria-hidden style={styles.brandLogo} />
                 </View>
               )}
               <View style={styles.toolbarButtons}>
@@ -397,9 +397,8 @@ export function ShiaQuizScreen() {
               </View>
             </View>
             <View style={[styles.stage, welcome && !wide && { justifyContent: 'flex-start', gap: 6 }, wideWelcome && styles.welcomeWide]}>
-              {welcome && <View style={[styles.heroSpace, wideWelcome && styles.heroWide,
-                { height: heroHeight, width: wideWelcome ? undefined : Math.min(width - 28, heroHeight * 1.02) }]}>
-                <Image source={wordmark} accessible accessibilityRole="image" accessibilityLabel={t('quizDuel')}
+              {welcome && <View style={[styles.heroSpace, wideWelcome && styles.heroWide]}>
+                <Image source={shiaQuizLogo} accessible accessibilityRole="image" accessibilityLabel={t('quizDuel')}
                   contentFit="contain" style={styles.hero} />
               </View>}
               <View style={[styles.panel, wide && styles.panelWide, wideWelcome && { width: '43%' },

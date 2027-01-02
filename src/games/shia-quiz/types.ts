@@ -46,6 +46,7 @@ export type Duel = {
   currentTopic: Labels | null; currentTopicId?: string | null;
   roundTopics?: { id: string; labels: Labels }[];
   ownScore: Score; otherScore: Score;
+  rankPoints?: number;
   recap: RecapCard[] | null;
 } & (
   | { stage: 'lobby' | 'choose' | 'finished' | 'closed'; phase: 'board'; card: null }

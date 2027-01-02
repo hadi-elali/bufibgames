@@ -8,10 +8,12 @@ import { bold, Button, styles as gameStyles } from '@/game/ui';
 
 import { useRecitation } from './recitation';
 import { mixVerseIndices, type VerseRainSpeed } from './round';
-import { basmala, verseText, type Surah } from './surahs';
+import { basmala, getVerse, type Surah, type Verse } from './surahs';
 
-const travel = 86;
+const travel = 160;
+const fallDuration = { normal: 9000, slow: 15000 };
 const arabicLocale = Platform.OS === 'web' ? { lang: 'ar', dir: 'rtl' as const } : {};
+const latinDirection = Platform.OS === 'web' ? { dir: 'ltr' as const } : {};
 const reduceMotionQuery = '(prefers-reduced-motion: reduce)';
 
 function useFall(speed: VerseRainSpeed, paused: boolean) {
@@ -40,14 +42,14 @@ function useFall(speed: VerseRainSpeed, paused: boolean) {
 
   const moving = speed !== 'still' && !reduceMotion;
   useEffect(() => {
-    if (!moving || paused) return;
+    if (speed === 'still' || reduceMotion || paused) return;
     let active = true;
     let animation: Animated.CompositeAnimation | undefined;
     offset.stopAnimation(position => {
       if (!active || position >= travel) return;
       animation = Animated.timing(offset, {
         toValue: travel,
-        duration: (travel - position) / travel * (speed === 'slow' ? 5500 : 3200),
+        duration: (travel - position) / travel * fallDuration[speed],
         easing: Easing.linear,
         useNativeDriver: Platform.OS !== 'web',
         isInteraction: false,
@@ -55,9 +57,18 @@ function useFall(speed: VerseRainSpeed, paused: boolean) {
       animation.start();
     });
     return () => { active = false; animation?.stop(); };
-  }, [moving, offset, paused, speed]);
+  }, [offset, paused, reduceMotion, speed]);
 
   return { offset, moving };
+}
+
+function VerseLines({ verse: [arabic, transliteration] }: { verse: Verse }) {
+  return (
+    <>
+      <Text {...arabicLocale} accessibilityLanguage="ar" style={styles.arabic}>{arabic}</Text>
+      <Text {...latinDirection} style={styles.transliteration}>{transliteration}</Text>
+    </>
+  );
 }
 
 export function VerseRainGame({ surah, speed, sound, enabled, onReplay, onChange }: {
@@ -148,7 +159,7 @@ export function VerseRainGame({ surah, speed, sound, enabled, onReplay, onChange
           <Animated.View style={[styles.cards, { transform: [{ translateY: moving ? offset : 0 }] },
             moving && styles.fallingCards]}>
             {order.map(index => {
-              const text = verseText(surah, index);
+              const verse = getVerse(surah, index);
               const found = index < collected;
               return (
                 <View key={index} aria-hidden={found} importantForAccessibility={found ? 'no-hide-descendants' : 'auto'}
@@ -156,11 +167,11 @@ export function VerseRainGame({ surah, speed, sound, enabled, onReplay, onChange
                   style={[styles.card, found && styles.hidden, wrong === index && styles.wrong,
                     showHint && collected === index && styles.highlight]}>
                   <Pressable {...arabicLocale} accessibilityRole="button" accessibilityLanguage="ar"
-                    accessibilityLabel={text} disabled={found || !enabled} onPress={() => collect(index)}
+                    accessibilityLabel={verse[0]} disabled={found || !enabled} onPress={() => collect(index)}
                     onFocus={() => setFocusedVerse(index)} onBlur={() => setFocusedVerse(undefined)}
                     style={({ pressed }) => [styles.cardTap, pressed && styles.tapped,
                       focusedVerse === index && styles.focus]}>
-                    <Text style={styles.arabic}>{text}</Text>
+                    <VerseLines verse={verse} />
                   </Pressable>
                   {sound && (
                     <Button label={t('verseRainListenVerse')} icon="speaker" iconSize={16} iconOnly variant="link" silent
@@ -174,13 +185,11 @@ export function VerseRainGame({ surah, speed, sound, enabled, onReplay, onChange
       )}
       {collected > 0 && (
         <View style={styles.collection}>
-          {complete && <Text {...arabicLocale} accessibilityLanguage="ar" style={styles.arabic}>{basmala}</Text>}
+          {complete && <View style={styles.basmala}><VerseLines verse={basmala} /></View>}
           {surah.verses.slice(0, collected).map((_, index) => (
             <View key={index} style={[styles.collected, audio.verse === index && styles.highlight]}>
               <Text style={styles.verseNumber}>{number(index + 1)}</Text>
-              <Text {...arabicLocale} accessibilityLanguage="ar" style={[styles.arabic, styles.collectedText]}>
-                {verseText(surah, index)}
-              </Text>
+              <View style={styles.collectedText}><VerseLines verse={getVerse(surah, index)} /></View>
             </View>
           ))}
         </View>
@@ -211,12 +220,14 @@ const styles = StyleSheet.create({
   cards: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, padding: 8, marginBottom: 16 },
   fallingCards: { marginBottom: travel + 16 },
   card: {
-    width: '48%', minHeight: 65, flexDirection: 'row', alignItems: 'stretch',
+    width: '48%', minHeight: 65,
     backgroundColor: palette.surface, borderRadius: 12, borderWidth: 2, borderColor: '#D5E4D9',
     boxShadow: '0px 3px 6px #153B361A',
   },
-  cardTap: { flex: 1, justifyContent: 'center', paddingHorizontal: 4, paddingVertical: 9, borderRadius: 10 },
+  cardTap: { flex: 1, justifyContent: 'center', gap: 2,
+    paddingHorizontal: 6, paddingVertical: 8, borderRadius: 10 },
   arabic: { color: palette.ink, writingDirection: 'rtl', textAlign: 'center', fontSize: 20, lineHeight: 32 },
+  transliteration: { color: palette.ink, writingDirection: 'ltr', textAlign: 'center', fontSize: 14, lineHeight: 20 },
   preview: { width: 44, minHeight: 44, alignSelf: 'center', paddingHorizontal: 0 },
   focus: { outlineColor: palette.primary, outlineStyle: 'solid', outlineWidth: 2 },
   tapped: { backgroundColor: palette.mint },
@@ -224,11 +235,12 @@ const styles = StyleSheet.create({
   wrong: { borderColor: palette.error, backgroundColor: palette.errorSurface },
   highlight: { borderColor: palette.goldStrong, backgroundColor: palette.gold },
   collection: { gap: 6 },
+  basmala: { gap: 2 },
   collected: {
     flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 4,
     borderRadius: 10, borderWidth: 1, borderColor: palette.border, backgroundColor: palette.mint,
   },
-  collectedText: { flex: 1 },
+  collectedText: { flex: 1, minWidth: 0, gap: 2 },
   verseNumber: { backgroundColor: palette.surface, color: palette.primary, fontFamily: bold, fontSize: 14,
     minWidth: 26, paddingVertical: 3, borderRadius: 12, textAlign: 'center' },
 });

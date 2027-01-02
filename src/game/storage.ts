@@ -72,7 +72,9 @@ function validGame(value: unknown, config: Config): value is Game {
     (until === null || (stage === 'clues' && integer(until, 0, Number.MAX_SAFE_INTEGER))) &&
     integer(value.seconds, 0, config.minutes * 60) && integer(value.turn, 0, Number.MAX_SAFE_INTEGER) &&
     typeof value.clockStarted === 'boolean' &&
-    (stage === 'end' ? winner === 'stop' || winner === 'group' || winner === 'spies' : winner === null);
+    (stage === 'end'
+      ? winner === 'stop' || winner === 'group' || winner === 'spies' || winner === 'spies-manual'
+      : winner === null);
 }
 
 export async function loadSession(): Promise<Session> {
